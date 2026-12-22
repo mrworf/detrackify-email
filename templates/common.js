@@ -206,6 +206,7 @@ function highlightUrlDomains(url, senderDomain, resolvedUrl, isOriginalUrl) {
 // Reuse the active warning's text, including its unknown-value fallbacks.
 function updateMobileSummary(state, domains) {
   const summary = document.querySelector('.mobile-summary');
+  if (!summary) return;
   const phishing = state.id.includes('phishing');
   const unsafe = state.id.includes('unsafe');
   summary.hidden = !(phishing || unsafe);
@@ -227,7 +228,7 @@ function updateMobileSummary(state, domains) {
 }
 
 
-function showState(stateId, domains) {
+function showState(stateId, domains, preserveDetails = false) {
   // Hide all states
   const states = ['checking-state', 'safe-state', 'unsafe-state', 'blocked-state', 'phishing-state',
                   'non-resolve-safe', 'non-resolve-unsafe', 'non-resolve-phishing', 'non-resolve-blocked'];
@@ -275,7 +276,7 @@ function showState(stateId, domains) {
       if (form) form.style.display = '';
       if (techDetailsSection) techDetailsSection.style.display = '';
     }
-    if (stateId !== 'checking-state') {
+    if (stateId !== 'checking-state' && !preserveDetails) {
       if (techDetailsContent) {
         techDetailsContent.style.display = '';
         techDetailsContent.classList.remove('show');
@@ -402,15 +403,7 @@ function populateTechnicalDetails(data, opts, templateData, warningDefinitions) 
     const labelEl = document.getElementById('use-original-label');
     const cb = document.getElementById('use-original-checkbox');
     if (labelEl) labelEl.textContent = jsStrings.use_original_label || 'Use the original link from the email.';
-    if (cb) {
-      cb.checked = false;
-      const selected = document.querySelector('.selected-original');
-      cb.onchange = () => {
-        selected.hidden = !cb.checked;
-        selected.textContent = document.getElementById('tech-original-label').textContent +
-          ' ' + extractDomainFromUrl(data.original_url);
-      };
-    }
+    if (cb) cb.checked = false;
   }
 }
 
@@ -474,6 +467,7 @@ function setupButtonCore(isSafe, jsStrings, immediate) {
   }
   
   if (button) {
+    cancelAnimationFrame(button.progressFrame);
     button.classList.remove('cont-safe', 'cont-unsafe');
     button.style.display = '';
     button.disabled = !immediate;
@@ -509,6 +503,7 @@ function startProgressBar(duration, isSafe) {
   var progressBar = document.getElementById('button-progress');
 
   if (button && progressBar) {
+    progressBar.style.display = '';
     var startTime = Date.now();
 
     var updateProgress = function() {
@@ -519,7 +514,7 @@ function startProgressBar(duration, isSafe) {
       progressBar.style.width = remainingWidth + '%';
 
       if (progress < 1) {
-        requestAnimationFrame(updateProgress);
+        button.progressFrame = requestAnimationFrame(updateProgress);
       } else {
         button.disabled = false;
         progressBar.style.display = 'none';
@@ -529,7 +524,7 @@ function startProgressBar(duration, isSafe) {
       }
     };
 
-    requestAnimationFrame(updateProgress);
+    button.progressFrame = requestAnimationFrame(updateProgress);
   }
 }
 
@@ -568,6 +563,12 @@ function handleNonResolveMode(opts, warningDefinitions) {
   
   // Populate technical details for non-resolve mode
   populateTechnicalDetails(null, opts, window.templateData || {});
+}
+
+// Only the resolved destination has a verified verdict. An override requires confirmation.
+function selectedTarget(data, blockReason, original) {
+  if (original) return { url: data.original_url, hash: data.original_hash, safe: false };
+  return { url: data.url, hash: data.hash, safe: safeToContinue(data, blockReason) };
 }
 
 function safeToContinue(data, blockReason) {
@@ -613,12 +614,6 @@ function handleResolveMode(opts, warningDefinitions) {
       if (u) u.value = data.url;
       if (h) h.value = data.hash;
     }
-    if (data.original_url && data.original_hash) {
-      window.guardOriginalOption = { url: data.original_url, hash: data.original_hash };
-    } else {
-      window.guardOriginalOption = null;
-    }
-
     // Check for auto redirect before minimum display time
     const isSafeLink = safeToContinue(data, blockReason);
     if (opts.auto_redirect && isSafeLink) {
@@ -646,36 +641,42 @@ function handleResolveMode(opts, warningDefinitions) {
         return;
       }
 
-      // Extract resolved domain
-      var resolvedDomain = extractDomainFromUrl(data.url);
-      var senderDomain = opts.sender_domain;
-      
-      const failed = data.warning && ['connection_error', 'connection_timeout', 'too_many_redirects',
-        'request_error', 'unexpected_error'].includes(parseWarningType(data.warning));
-      if (blockReason === 'phishy') {
-        const phishingDomains = preparePhishingDomains(
-          templateData.sender_email || opts.sender_email, 
-          templateData.sender_display || opts.sender_display, 
-          templateData.url || opts.url, 
-          data.url, 
-          opts.sender_domain
-        );
-        phishingDomains.unverified = failed;
-        showState('phishing-state', phishingDomains);
-        setupButton(false, s);
-      } else if (isSafeLink) {
-        // Use backend's domain match result - safe link, enable immediately
-        showState('safe-state', { safeDomain: resolvedDomain || senderDomain });
-        setupButtonImmediate(true, s);
-      } else {
-        showState('unsafe-state', { 
-          senderDomain: senderDomain, 
-          unverified: failed,
-          unsafeDomain: resolvedDomain 
-        });
-        setupButton(false, s);
+      populateTechnicalDetails(data, opts, templateData, warningDefinitions);
+      const choice = document.getElementById('use-original-checkbox');
+      function renderChoice(original, preserveDetails) {
+        const target = selectedTarget(data, blockReason, original);
+        document.getElementById('final').value = target.url;
+        document.getElementById('hash').value = target.hash;
+        const domain = extractDomainFromUrl(target.url);
+        const label = document.querySelector('.selected-original');
+        if (label) {
+          label.hidden = !original;
+          label.textContent = original ?
+            document.getElementById('tech-original-label').textContent + ' ' + domain : '';
+        }
+        const unverified = data.warning && ['connection_error', 'connection_timeout',
+          'too_many_redirects', 'request_error', 'unexpected_error'].includes(parseWarningType(data.warning));
+        if (blockReason === 'phishy') {
+          const domains = preparePhishingDomains(templateData.sender_email || opts.sender_email,
+            templateData.sender_display || opts.sender_display, target.url);
+          showState('phishing-state', { ...domains, unverified }, preserveDetails);
+        } else if (target.safe) {
+          showState('safe-state', { safeDomain: domain }, preserveDetails);
+        } else {
+          showState('unsafe-state', { senderDomain: opts.sender_domain,
+            unsafeDomain: domain, unverified }, preserveDetails);
+          if (domainsMatch(domain, opts.sender_domain)) {
+            const mismatch = document.querySelector('.mobile-summary .mismatch');
+            if (mismatch) mismatch.hidden = true;
+          }
+        }
+        setupButtonCore(target.safe, s, target.safe);
       }
-      
+      renderChoice(false, false);
+      if (choice && data.original_url && data.original_hash) {
+        choice.onchange = () => renderChoice(choice.checked, true);
+      }
+
       // A matching hostname alone does not clear a certificate or other warning.
       if (data.warning) {
         const warning = warningDefinitions[parseWarningType(data.warning)];
@@ -688,12 +689,9 @@ function handleResolveMode(opts, warningDefinitions) {
         }
       }
 
-      // Populate technical details
-      populateTechnicalDetails(data, opts, window.templateData || {}, warningDefinitions);
     }, remainingTime);
   })
   .catch(function (err) {
-    window.guardOriginalOption = null;
     // Handle errors by showing unsafe state
     var elapsed = Date.now() - resolveStartTime;
     var remainingTime = Math.max(0, minDisplayTime - elapsed);
@@ -742,21 +740,6 @@ function initializeGuard(opts, jsStrings, warningDefinitions, templateData) {
   templateData = templateData || {};
   opts.jsStrings = jsStrings;
   opts.url = templateData.url || opts.url;
-
-  // Form submit: when "use original" is checked, swap #final and #hash before submit
-  var form = document.getElementById('continueForm');
-  if (form) {
-    form.addEventListener('submit', function() {
-      var opt = window.guardOriginalOption;
-      var cb = document.getElementById('use-original-checkbox');
-      var finalEl = document.getElementById('final');
-      var hashEl = document.getElementById('hash');
-      if (opt && cb && cb.checked && finalEl && hashEl) {
-        finalEl.value = opt.url;
-        hashEl.value = opt.hash;
-      }
-    });
-  }
 
   // Check for blocking reason from server-side or template data
   var blockReason = templateData.block_reason || opts.block_reason || '';

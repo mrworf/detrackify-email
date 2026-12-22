@@ -15,3 +15,16 @@ test('only warning-free matches can continue immediately', () => {
     assert.equal(guard.safeToContinue({...match, warning}), false);
   }
 });
+
+test('the original destination never inherits the resolved verdict', () => {
+  const result = {url: 'https://final.example', hash: 'final', domains_match: true,
+    original_url: 'https://original.example', original_hash: 'original'};
+  const selected = guard.selectedTarget(result, '', true);
+  assert.equal(selected.url, result.original_url);
+  assert.equal(selected.hash, 'original');
+  assert.equal(selected.safe, false);
+  const restored = guard.selectedTarget(result, '', false);
+  assert.equal(restored.url, result.url);
+  assert.equal(restored.hash, 'final');
+  assert.equal(restored.safe, true);
+});

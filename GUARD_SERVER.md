@@ -439,7 +439,7 @@ original URL. If the final destination shares the same domain as the sender then
 the highlight is shown in green and the continue button will open this resolved
 link. When the resolved URL differs from the original link in the email, an
 option under **Details** allows the user to choose the original link instead;
-the continue delay still applies in both cases.
+selecting the original link always requires warning confirmation and restarts the delay. Returning to the resolved link restores its verdict.
 Options for the countdown and resolution are served through `/guard/opts.js`
 so `/guard/common.js` can be cached efficiently.
 If the resolution fails the `/resolve` endpoint returns an error message along
