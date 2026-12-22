@@ -179,6 +179,8 @@ python detrackify_lmtp.py \
 docker-compose up -d detrackify-lmtp
 ```
 
+Downstream LMTP connections use a **30-second timeout per socket operation** for both TCP and Unix sockets. Set `LMTP_DOWNSTREAM_TIMEOUT` to a positive number of seconds to override it.
+
 Configure Postfix to deliver via the LMTP proxy:
 ```
 # /etc/postfix/main.cf

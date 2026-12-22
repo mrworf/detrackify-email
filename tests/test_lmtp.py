@@ -396,7 +396,24 @@ def test_downstream_timeout_preserves_accepted_delivery(monkeypatch):
     connect.return_value.close.assert_called_once()
 
 
-def test_invalid_downstream_timeout(monkeypatch):
-    monkeypatch.setenv('LMTP_DOWNSTREAM_TIMEOUT', '-1')
+@pytest.mark.parametrize('value', ['-1', '0', 'nan', 'inf', 'invalid'])
+def test_invalid_downstream_timeout(monkeypatch, value):
+    monkeypatch.setenv('LMTP_DOWNSTREAM_TIMEOUT', value)
     with pytest.raises(ValueError):
         DetrackifyLMTPHandler(Configuration(), '/tmp/lmtp')
+
+
+@pytest.mark.parametrize('address,args', [
+    ('127.0.0.1:10025', ('127.0.0.1', 10025)),
+    ('/tmp/lmtp', ('/tmp/lmtp',)),
+])
+@pytest.mark.parametrize('value', [None, ''])
+def test_default_downstream_timeout(monkeypatch, address, args, value):
+    if value is None:
+        monkeypatch.delenv('LMTP_DOWNSTREAM_TIMEOUT', raising=False)
+    else:
+        monkeypatch.setenv('LMTP_DOWNSTREAM_TIMEOUT', value)
+    handler = DetrackifyLMTPHandler(Configuration(), address)
+    with patch('smtplib.LMTP') as connect:
+        handler._connect_downstream()
+    connect.assert_called_once_with(*args, timeout=30)

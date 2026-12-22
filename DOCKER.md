@@ -503,7 +503,7 @@ docker run -d \
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `LMTP_DOWNSTREAM_TIMEOUT` | Optional positive socket timeout in seconds for downstream delivery | System default |
+| `LMTP_DOWNSTREAM_TIMEOUT` | Downstream socket timeout in seconds (positive number) | `30` |
 | `DETRACKIFY_MAX_RESPONSE_BYTES` | Decoded final image response limit in bytes | `5242880` (5 MiB) |
 | `LMTP_LISTEN` | Listen address (`host:port` or socket path) | `0.0.0.0:10024` |
 | `LMTP_DOWNSTREAM` | Downstream LMTP target (required if no config file) | None |

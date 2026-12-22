@@ -62,17 +62,16 @@ class DetrackifyLMTPHandler:
         self.downstream = downstream
         self._delivery_lock = asyncio.Lock()
         value = os.getenv('LMTP_DOWNSTREAM_TIMEOUT')
-        self.timeout = float(value) if value else None
-        if self.timeout is not None and (not math.isfinite(self.timeout) or self.timeout <= 0):
+        self.timeout = float(value) if value else 30.0
+        if not math.isfinite(self.timeout) or self.timeout <= 0:
             raise ValueError('LMTP_DOWNSTREAM_TIMEOUT must be a positive number of seconds')
 
     def _connect_downstream(self) -> smtplib.LMTP:
         """Connect to the downstream LMTP server."""
         host, port = parse_address(self.downstream)
-        options = {} if self.timeout is None else {'timeout': self.timeout}
         if port is not None:
-            return smtplib.LMTP(host, port, **options)
-        return smtplib.LMTP(host, **options)
+            return smtplib.LMTP(host, port, timeout=self.timeout)
+        return smtplib.LMTP(host, timeout=self.timeout)
 
     def _process_message(self, raw_data: bytes) -> bytes:
         """Run the raw email through Detrackify, returning processed bytes.
