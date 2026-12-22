@@ -183,6 +183,14 @@ function updateMobileSummary(state, domains) {
 }
 
 
+function showBlocked(stateId, reason, strings) {
+  showState(stateId);
+  if (reason === 'invalid_address') {
+    const message = document.querySelector('#' + stateId + ' p');
+    if (message) message.textContent = strings.invalid_address || 'This link points to an invalid or non-public address.';
+  }
+}
+
 function showState(stateId, domains, preserveDetails = false) {
   // Hide all states
   const states = ['checking-state', 'safe-state', 'unsafe-state', 'blocked-state', 'phishing-state',
@@ -323,6 +331,7 @@ function populateTechnicalDetails(data, opts, templateData, warningDefinitions) 
   const displayText = templateData.display || opts.display;
   
   // Create mapping object for technical details
+  const reason = (data && data.block) || templateData.block_reason || opts.block_reason || '';
   const techDetailsMap = {
     'tech-sender': senderEmail ? highlightSenderEmail(senderEmail, senderDisplay, opts.sender_domain, originalUrl, resolvedUrl) : 'Unknown',
     'tech-link-name': displayText || 'Unknown',
@@ -343,14 +352,14 @@ function populateTechnicalDetails(data, opts, templateData, warningDefinitions) 
       }
       return warningType;
     })() : '',
-    'tech-block-reason': (data && data.block) || opts.block_reason || ''
+    'tech-block-reason': reason === 'invalid_address' ? opts.jsStrings.invalid_address : reason
   };
   
   // Update all technical details elements
   updateTechnicalDetails(techDetailsMap);
   
   // Handle visibility and special cases
-  handleTechnicalDetailsVisibility(opts, data);
+  handleTechnicalDetailsVisibility(opts, data, reason);
 
   // Link-choice row: set checkbox label and ensure unchecked when original differs from resolved
   if (opts.resolve && data && data.original_url) {
@@ -376,12 +385,12 @@ function updateTechnicalDetails(techDetailsMap) {
 }
 
 // Handle visibility of technical detail rows
-function handleTechnicalDetailsVisibility(opts, data) {
+function handleTechnicalDetailsVisibility(opts, data, reason) {
   const ROW_VISIBILITY = [
     ['tech-resolved-row', function() { return opts.resolve && data && data.url; }],
     ['tech-title-row', function() { return opts.resolve && data && data.title; }],
     ['tech-warning-row', function() { return data && data.warning; }],
-    ['tech-block-reason-row', function() { return ((data && data.block) || opts.block_reason || '').trim() !== ''; }],
+    ['tech-block-reason-row', function() { return Boolean(reason); }],
     ['tech-link-choice-row', function() { return opts.resolve && data && data.original_url; }]
   ];
   ROW_VISIBILITY.forEach(function(entry) {
@@ -585,7 +594,7 @@ function handleResolveMode(opts, warningDefinitions) {
     
     setTimeout(function() {
       if (data.block || hasBlockingWarning) {
-        showState('blocked-state');
+        showBlocked('blocked-state', data.block, s);
         populateTechnicalDetails(data, opts, templateData, warningDefinitions);
         return;
       }
@@ -720,11 +729,7 @@ function initializeGuard(opts, jsStrings, warningDefinitions, templateData) {
   
   // Check if there's an initial block - if so, never resolve and show blocked state immediately
   if (blockReason && typeof blockReason === 'string' && blockReason.trim().length > 0) {
-    if (opts.resolve) {
-      showState('blocked-state');
-    } else {
-      showState('non-resolve-blocked');
-    }
+    showBlocked(opts.resolve ? 'blocked-state' : 'non-resolve-blocked', blockReason, opts.jsStrings);
     // Populate technical details even for blocked links (but no resolve data)
     populateTechnicalDetails(null, opts, templateData, warningDefinitions);
     return;

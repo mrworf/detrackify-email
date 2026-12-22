@@ -210,6 +210,8 @@ docker-compose --profile proxy up -d
 
 ## Security Considerations
 
+Guard resolution and remote image inspection permit only public addresses. They connect directly without environment HTTP proxies. See [public destination checks](GUARD_SERVER.md#public-destinations-only).
+
 Guard title lookups and mail image inspection limit each decoded final GET response to **5 MiB (5,242,880 bytes)** by default. Set `DETRACKIFY_MAX_RESPONSE_BYTES` to a positive byte count to override it. This limit does not cover intermediate redirects. Restrict outbound access at the network layer as well.
 
 - **Change the default salt**: Always use a secure random salt

@@ -9,6 +9,7 @@ from typing import Optional, Dict, Any, List, Tuple
 from PIL import Image
 from io import BytesIO
 from common.utils import SharedUtils
+from common.public_http import InvalidAddress, configure_public_session
 from common.http_limits import read_body, response_limit
 
 from .configuration import Configuration
@@ -73,8 +74,10 @@ class Detector:
         }
         
         req = None
+        session = requests.Session()
         try:
-            req = requests.get(
+            configure_public_session(session)
+            req = session.get(
                 url, 
                 stream=True, 
                 timeout=3, 
@@ -108,6 +111,8 @@ class Detector:
                 result['detected'].append('Redirect')
             else:
                 logging.debug(f'URL {url} returned status code {req.status_code}')
+        except InvalidAddress:
+            result['detected'].append('Invalid address')
         except Exception as e:
             # This isn't superpretty, but we'll do some text matching
             error = str(e)
@@ -123,6 +128,7 @@ class Detector:
         finally:
             if req is not None:
                 req.close()
+            session.close()
 
         return result
     

@@ -71,3 +71,12 @@ def test_guard_script_preserves_plain_text(template_name):
         match = re.search(rf'^    {key}: (.+?),?$', html, re.MULTILINE)
         assert match and '<Sales>' not in match[1]
         assert json.loads(match[1]) == value
+
+
+@pytest.mark.parametrize('template_name', TEMPLATES)
+def test_address_block_message_is_localized(template_name):
+    env = jinja2.Environment(loader=jinja2.FileSystemLoader('templates'))
+    html = env.get_template(template_name).render(resolve=True, ts=0)
+    assert 'invalid_address: ' in html
+    assert ('This link points to an invalid or non-public address.' in html) == (
+        template_name == 'guard_warning.html')

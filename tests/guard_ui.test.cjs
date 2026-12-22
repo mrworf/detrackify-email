@@ -35,3 +35,12 @@ test('displayed host agrees with browser URL parsing', () => {
     assert.equal(guard.extractDomainFromUrl(url), new URL(url).hostname);
   }
 });
+
+test('blocked destinations use the localized address explanation', () => {
+  const message = {};
+  const context = vm.createContext({document: {querySelector: () => message}});
+  vm.runInContext(fs.readFileSync('templates/common.js', 'utf8'), context);
+  context.showState = () => {};
+  context.showBlocked('blocked-state', 'invalid_address', {invalid_address: 'Non-public address'});
+  assert.equal(message.textContent, 'Non-public address');
+});

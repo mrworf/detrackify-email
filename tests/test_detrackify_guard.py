@@ -5,6 +5,7 @@ import os
 import sys
 import tempfile
 import unittest
+import pytest
 import json
 import base64
 import hashlib
@@ -18,6 +19,7 @@ from guard.config import GuardConfig
 from common.utils import SharedUtils
 
 
+@pytest.mark.usefixtures('public_dns')
 class TestGuardServer(unittest.TestCase):
     """Test GuardServer class functionality."""
 

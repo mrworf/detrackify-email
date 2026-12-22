@@ -43,6 +43,7 @@ from guard.resolve_cache import ResolveCache
 from guard.blacklist import Blacklist
 from guard.utils import GuardUtils
 from common.utils import SharedUtils
+from common.public_http import InvalidAddress, check_destination, configure_public_session
 from common.http_limits import read_body, response_limit
 from common.alias import DomainAliases
 
@@ -223,7 +224,7 @@ class GuardServer:
 
     @property
     def resolution_required(self):
-        return self.resolve_enabled and bool(self.deny_on_warnings or self.blocklist.get_url_entries())
+        return self.resolve_enabled
 
     def original_block(self, info):
         """Return administrative decisions only. Phishing is an advisory warning."""
@@ -231,6 +232,10 @@ class GuardServer:
         if reason and reason != 'phishy':
             return reason
         url = info.get('url', '')
+        try:
+            check_destination(url)
+        except InvalidAddress:
+            return 'invalid_address'
         cleaned = SharedUtils.strip_query_parameters(url, self.strip_prefixes)
         if self.blocklist.is_url_blacklisted(url) or self.blocklist.is_url_blacklisted(cleaned):
             return 'blacklisted'
@@ -242,7 +247,7 @@ class GuardServer:
         try:
             session.headers.update({'User-Agent': self.user_agent})
             session.cookies.clear()
-            session.verify = verify
+            configure_public_session(session, verify=verify)
             timeout = self.timeout or 5
             if not self.resolve_get:
                 response = session.head(target, allow_redirects=True, timeout=timeout)
@@ -279,7 +284,7 @@ class GuardServer:
         if not sha or not data or not SharedUtils.verify_hash(data, self.salt, sha):
             abort(403)
         b64_sha = SharedUtils.generate_hash(data, '')
-        key = SharedUtils.generate_hash(data + b64_sha, '')
+        key = SharedUtils.generate_hash('public-v1:' + data + b64_sha, '')
         entry = self.cache.get(key) if self.cache else None
         resolution_warning = None  # Initialize here for all code paths
         
@@ -288,24 +293,33 @@ class GuardServer:
         if not info:
             abort(400)
             
+        if not SharedUtils.is_safe_url(info.get('url', '')):
+            abort(400)
         initial_block = self.original_block(info)
         if initial_block:
             return jsonify(block=initial_block, url=info.get('url', ''), domains_match=False)
 
+        if entry:
+            try:
+                for destination in (info['url'], entry['url']):
+                    check_destination(destination, resolve=True)
+            except InvalidAddress:
+                return jsonify(block='invalid_address', domains_match=False)
+            except OSError:
+                entry = None  # Do not reuse a result whose address cannot be confirmed.
         if entry:
             url = entry['url']
             title = entry.get('title', '')
             resolution_warning = entry.get('warning')  # Retrieve warning from cache
         else:
             target_url = info.get('url', '')
-            if not SharedUtils.is_safe_url(target_url):
-                logging.warning("Unsafe URL in payload")
-                abort(400)
             target = SharedUtils.strip_query_parameters(target_url, self.strip_prefixes)
             url = target
             title = ''
             try:
                 url, title = self._fetch_destination(target)
+            except InvalidAddress:
+                return jsonify(block='invalid_address', domains_match=False)
             except requests.exceptions.SSLError:
                 logging.warning('SSL certificate verification failed')
                 resolution_warning = 'ssl_certificate:This website has security certificate issues'
@@ -313,6 +327,8 @@ class GuardServer:
                 if 'ssl_certificate' not in self.deny_on_warnings:
                     try:
                         url, title = self._fetch_destination(target, verify=False)
+                    except InvalidAddress:
+                        return jsonify(block='invalid_address', domains_match=False)
                     except Exception:
                         logging.warning('Fallback resolution also failed')
                         resolution_warning += ' and could not be reached'
@@ -423,7 +439,13 @@ class GuardServer:
             start = 0.0
         if not url or SharedUtils.generate_hash(url, self.salt) != sha:
             abort(404)
-        if not SharedUtils.is_safe_url(url) or self.blocklist.is_url_blacklisted(url):
+        try:
+            check_destination(url, resolve=True)
+        except (InvalidAddress, OSError):
+            template = self.choose_template(request.headers.get('Accept-Language'))
+            return render_template(template, resolve=True, block_reason='invalid_address',
+                                   url=url, ts=time.time()), 403
+        if self.blocklist.is_url_blacklisted(url):
             abort(403)
         elapsed = time.time() - start
         if not self.privacy:

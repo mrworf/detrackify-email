@@ -12,7 +12,7 @@ from detrackify_guard import GuardServer
 from guard.config import GuardConfig
 
 
-def test_private_resolution_logs(caplog):
+def test_private_resolution_logs(caplog, public_dns):
     marker = 'private-marker'
     server = GuardServer(GuardConfig(salt='test-salt', privacy=True, resolve='head'))
     client = server.app.test_client()

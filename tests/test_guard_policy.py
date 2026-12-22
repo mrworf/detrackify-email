@@ -36,7 +36,7 @@ def test_admin_block_precedes_resolution(guard):
     assert response.status_code == 403 and 'Location' not in response.headers
 
 
-def test_mandatory_resolution_and_cached_denial(guard):
+def test_mandatory_resolution_and_cached_denial(guard, public_dns):
     client = guard.app.test_client()
     payload = link(guard)
     assert client.post('/guard/{sha}/{data}'.format(**payload)).status_code == 403
@@ -47,7 +47,7 @@ def test_mandatory_resolution_and_cached_denial(guard):
     assert not {'hash', 'original_hash'} & result.keys()
 
 
-def test_selected_destination_rechecked(guard):
+def test_selected_destination_rechecked(guard, public_dns):
     client = guard.app.test_client()
     with patch.object(guard.cache, 'get', return_value=dict(url='https://final.example/')):
         result = client.post('/guard/resolve', json=link(guard, block='phishy')).get_json()
@@ -68,3 +68,25 @@ def test_denied_certificate_never_retries_unverified(guard):
     assert result['block'] == 'warning_blocked:ssl_certificate'
     sessions.assert_called_once()
     sessions.return_value.close.assert_called_once()
+
+
+def test_non_public_address_is_terminal(guard):
+    client = guard.app.test_client()
+    with patch('socket.getaddrinfo', return_value=[(2, 1, 6, '', ('10.0.0.1', 443))]):
+        result = client.post('/guard/resolve', json=link(guard)).get_json()
+        assert result['block'] == 'invalid_address'
+        assert 'hash' not in result
+        assert not guard.cache.data
+        url = 'https://original.example/'
+        form = dict(url=url, sha=SharedUtils.generate_hash(url, guard.salt))
+        denied = client.post('/guard/go', data=form)
+        assert denied.status_code == 403 and 'Location' not in denied.headers
+        assert b'invalid_address' in denied.data
+
+
+def test_cached_destination_is_rechecked(guard):
+    client = guard.app.test_client()
+    with patch.object(guard.cache, 'get', return_value=dict(url='http://127.0.0.1/')), \
+            patch('socket.getaddrinfo', return_value=[(2, 1, 6, '', ('1.1.1.1', 443))]):
+        result = client.post('/guard/resolve', json=link(guard)).get_json()
+    assert result == {'block': 'invalid_address', 'domains_match': False}

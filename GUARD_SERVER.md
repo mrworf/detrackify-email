@@ -459,14 +459,25 @@ option under **Details** allows the user to choose the original link instead;
 selecting the original link always requires warning confirmation and restarts the delay. Returning to the resolved link restores its verdict.
 Options for the countdown and resolution are served through `/guard/opts.js`
 so `/guard/common.js` can be cached efficiently.
-If the resolution fails the `/resolve` endpoint returns an error message along
-with an HTTP status code. In that case the browser falls back to the original
-URL once the timer expires only in advisory mode. With resolution enabled and
-a URL blocklist or denied warning types configured, Guard requires a resolution
-decision before redirecting. Failed resolution requests cannot fall back to a
-direct redirect. A blocked decision issues no continuation credentials.
-The countdown is a browser prompt, not a server-enforced waiting period.
-The cache key is `SHA256(data + SHA256(data))` where `data` is the base64-encoded link payload.
+With resolution enabled, Guard requires a server decision before redirecting.
+If the resolution API is unavailable, reload to retry. A blocked decision issues
+no continuation credentials. The countdown is a browser prompt.
+
+### Public destinations only
+
+Guard and image inspection reject non-public IP addresses, including private,
+loopback, link-local and multicast addresses. Every new connection checks all
+DNS answers and connects only to a checked address. A mixed public/private
+answer blocks the request. The rule applies on redirects and certificate retries.
+Guard displays “This link points to an invalid or non-public address” with
+no Continue button. With resolution disabled, Guard rejects local IP literals
+and localhost names without looking up DNS. Browser DNS and navigation after
+leaving Guard are outside the server’s control.
+
+Outbound requests use direct connections without environment proxies or netrc
+credentials. Keep network egress controls in place. Custom CA bundles can be
+provided with `REQUESTS_CA_BUNDLE` or `CURL_CA_BUNDLE`. Old cache entries from
+before the address checks are ignored.
 Expired entries are rejected on read and pruned daily. Snapshot replacement requires write access to the cache directory. Use a separate file per writer.
 The cache never grows beyond the specified maximum size.
 
