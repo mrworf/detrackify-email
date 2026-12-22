@@ -4,15 +4,21 @@ on:
   push:
     branches: [ develop ]
     tags: [ 'v*' ]
-  pull_request:
-    branches: [ main, develop ]
   workflow_dispatch:
 
 env:
   REGISTRY: ghcr.io
 
+permissions:
+  contents: read
+
 jobs:
+  tests:
+    uses: ./.github/workflows/python.yml
+  smoke:
+    uses: ./.github/workflows/docker-test.yml
   build:
+    needs: [tests, smoke]
     runs-on: ubuntu-latest
     permissions:
       contents: read

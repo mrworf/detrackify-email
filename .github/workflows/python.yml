@@ -1,6 +1,7 @@
 name: Test
 
 on:
+  workflow_call:
   pull_request:
   push:
     branches: [ main ]
@@ -19,5 +20,7 @@ jobs:
           pip install -r requirements.txt
       - name: Lint
         run: pylint -E detrackify_email.py
+      - name: Test Guard decisions
+        run: node --test tests/guard_ui.test.cjs
       - name: Run tests
         run: pytest
