@@ -37,7 +37,6 @@ from flask import (
     jsonify,
     make_response,
 )
-from markupsafe import escape
 
 from guard.config import GuardConfig
 from guard.resolve_cache import ResolveCache
@@ -166,7 +165,10 @@ class GuardServer:
         """Serve the shared JavaScript (minified if available)."""
         # Try to serve minified version first
         minified_path = os.path.join(self.app.template_folder, 'common.min.js')
-        if os.path.exists(minified_path):
+        source_path = os.path.join(self.app.template_folder, 'common.js')
+        if os.path.isfile(minified_path) and (
+                not os.path.isfile(source_path) or
+                os.path.getmtime(minified_path) >= os.path.getmtime(source_path)):
             return send_from_directory(self.app.template_folder, 'common.min.js', max_age=86400)
         else:
             # Fallback to original version
@@ -512,11 +514,11 @@ class GuardServer:
         
         template = self.choose_template(request.headers.get('Accept-Language'))
         context = {
-            'display': escape(info.get('display') or '** No link text provided **'),
-            'domain': escape(sender_domain or '** No domain provided **'),
+            'display': info.get('display') or '** No link text provided **',
+            'domain': sender_domain or '** No domain provided **',
             'sender_domain': sender_domain,
-            'sender_email': escape(from_email),
-            'sender_display': escape(info.get('sender_display') or ''),
+            'sender_email': from_email,
+            'sender_display': info.get('sender_display') or '',
             'url': url,
             'ts': start,
             'timeout_ms': self.timeout * 1000,

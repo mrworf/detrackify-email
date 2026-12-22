@@ -38,7 +38,7 @@ def test_resolved_url_shows_when_same_as_original():
     assert 'id="tech-resolved-url"' in html
     
     # Check that the template loads common.js which handles resolved URL display
-    assert 'src="/guard/common.js"' in html
+    assert 'src="/guard/common.js?v=' in html
     assert 'initializeGuard(' in html
 
 
@@ -70,7 +70,7 @@ def test_resolved_url_shows_when_different_from_original():
     assert 'id="tech-resolved-url"' in html
     
     # Check that the template loads common.js which handles resolved URL display
-    assert 'src="/guard/common.js"' in html
+    assert 'src="/guard/common.js?v=' in html
     assert 'initializeGuard(' in html
 
 
@@ -97,7 +97,7 @@ def test_resolved_url_hidden_when_resolve_disabled():
     assert 'id="tech-resolved-url"' in html
     
     # Check that the template loads common.js which handles resolved URL visibility
-    assert 'src="/guard/common.js"' in html
+    assert 'src="/guard/common.js?v=' in html
     assert 'initializeGuard(' in html
 
 
@@ -131,7 +131,7 @@ def test_resolved_url_shows_with_warnings():
     assert 'id="tech-warning"' in html
     
     # Check that the template loads common.js which handles warnings and resolved URLs
-    assert 'src="/guard/common.js"' in html
+    assert 'src="/guard/common.js?v=' in html
     assert 'initializeGuard(' in html
 
 
@@ -174,11 +174,12 @@ def test_technical_details_has_proper_structure():
     for element in required_elements:
         assert element in html, f"Missing required element: {element}"
     
-    # Check that the toggle function exists
-    assert 'toggleTechnicalDetails()' in html
+    # Bind the toggle from the shared script, without an inline handler
+    assert 'aria-controls="technical-details"' in html
+    assert 'onclick=' not in html
     
     # Check that the template loads common.js which handles technical details
-    assert 'src="/guard/common.js"' in html
+    assert 'src="/guard/common.js?v=' in html
     assert 'initializeGuard(' in html
 
 
@@ -206,7 +207,7 @@ def test_page_title_display_logic():
     assert 'Page Title:' in html
     
     # Check that the template loads common.js which handles title display logic
-    assert 'src="/guard/common.js"' in html
+    assert 'src="/guard/common.js?v=' in html
     assert 'initializeGuard(' in html
 
 
@@ -229,7 +230,7 @@ def test_title_handling_for_long_titles():
     )
     
     # Check that the template loads common.js which handles title truncation
-    assert 'src="/guard/common.js"' in html
+    assert 'src="/guard/common.js?v=' in html
     assert 'initializeGuard(' in html
     
     # Check that title element is selectable for copying

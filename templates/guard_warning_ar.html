@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Detrackify Guard</title>
 <link rel="stylesheet" href="/guard/common.css">
-<script src="/guard/common.js"></script>
+<script src="/guard/common.js?v=2"></script>
 <script src="/guard/opts.js"></script>
 
 <!-- All common styles are now in common.css -->
@@ -120,7 +120,7 @@
     </form>
     
     <!-- Technical details section (shared across all states) -->
-    <button type="button" aria-expanded="false" aria-controls="technical-details" class="technical-details-toggle" id="technical-details-section" onclick="toggleTechnicalDetails()">
+    <button type="button" aria-expanded="false" aria-controls="technical-details" class="technical-details-toggle" id="technical-details-section">
       <span id="tech-details-arrow" aria-hidden="true">▶</span> <span id="tech-details-toggle-text">عرض التفاصيل</span>
     </button>
     <div class="technical-details-content" id="technical-details">
@@ -270,10 +270,10 @@ const JS_STRINGS = {
 document.addEventListener('DOMContentLoaded', function () {
   const templateData = {
     url: {{ url | default("", true) | tojson }},
-    sender_email: '{{ sender_email | default("", true) }}',
-    sender_display: '{{ sender_display | default("", true) }}',
-    display: '{{ display | default("", true) }}',
-    block_reason: '{{ block_reason | default("", true) }}'
+    sender_email: {{ sender_email | default("", true) | tojson }},
+    sender_display: {{ sender_display | default("", true) | tojson }},
+    display: {{ display | default("", true) | tojson }},
+    block_reason: {{ block_reason | default("", true) | tojson }}
   };
   
   window.templateData = templateData;

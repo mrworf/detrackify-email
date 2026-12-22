@@ -16,10 +16,8 @@ const MULTI_PART_TLDS = [
 // Helper function to extract domain from URL
 function extractDomainFromUrl(url) {
   try {
-    const match = url.match(/https?:\/\/([^\/]+)/i);
-    if (match) {
-      return match[1].split(':')[0].toLowerCase().trim();
-    }
+    const parsed = new URL(url);
+    return ['http:', 'https:'].includes(parsed.protocol) ? parsed.hostname : null;
   } catch (e) {
     // Ignore errors
   }
@@ -74,25 +72,6 @@ function extractDomainFromEmail(email) {
    UTILITY FUNCTIONS
    ============================================== */
 
-// Regex pattern for escaping domain names in regex expressions
-const DOMAIN_ESCAPE_REGEX = /[.*+?^${}()|[\]\\]/g;
-
-function escapeHtml(text) {
-  return text.replace(/[&<>"']/g, function(match) {
-    return {
-      '&': '&amp;',
-      '<': '&lt;',
-      '>': '&gt;',
-      '"': '&quot;',
-      "'": '&#39;'
-    }[match];
-  });
-}
-
-function escapeOrUnknown(val) {
-  return val ? escapeHtml(val) : 'Unknown';
-}
-
 // Unified function to determine domain highlighting class based on matching rules
 function getDomainHighlightClass(targetDomain, senderDomain, originalUrl, resolvedUrl) {
   if (!targetDomain || !senderDomain) {
@@ -130,9 +109,9 @@ function preparePhishingDomains(senderEmail, senderDisplay, originalUrl, resolve
   const linkDomain = extractDomainFromUrl(linkUrl);
   
   return {
-    phishingSenderDisplay: escapeOrUnknown(senderDisplay),
-    phishingSenderEmail: escapeOrUnknown(senderEmail),
-    phishingLinkDomain: escapeOrUnknown(linkDomain)
+    phishingSenderDisplay: senderDisplay || 'Unknown',
+    phishingSenderEmail: senderEmail || 'Unknown',
+    phishingLinkDomain: linkDomain || 'Unknown'
   };
 }
 
@@ -144,60 +123,36 @@ function preparePhishingDomains(senderEmail, senderDisplay, originalUrl, resolve
    HIGHLIGHTING FUNCTIONS
    ============================================== */
 
-// Highlight sender email domain based on matching logic
+// Only the highlighted span is markup. All mail and remote data stays text.
+function highlightPart(text, start, length, className) {
+  const fragment = document.createDocumentFragment();
+  const span = document.createElement('span');
+  span.className = className;
+  span.textContent = text.slice(start, start + length);
+  fragment.append(text.slice(0, start), span, text.slice(start + length));
+  return fragment;
+}
+
 function highlightSenderEmail(email, displayName, senderDomain, originalUrl, resolvedUrl) {
-  if (!email) return 'Unknown';
-  
-  const emailDomain = extractDomainFromEmail(email);
-  if (!emailDomain) return email; // No domain to highlight
-  
-  // Use unified domain matching logic
-  const highlightClass = getDomainHighlightClass(emailDomain, senderDomain, originalUrl, resolvedUrl);
-  
-  // Escape HTML in email and display name
-  const escapedEmail = escapeHtml(email);
-  const escapedDisplay = displayName ? escapeHtml(displayName) : '';
-  
-  // Highlight the domain part of the email
-  const domainRegex = new RegExp('@(' + emailDomain.replace(DOMAIN_ESCAPE_REGEX, '\\$&') + ')', 'i');
-  const highlightedEmail = escapedEmail.replace(domainRegex, '@<span class="' + highlightClass + '">$1</span>');
-  
-  // Format with display name if available
-  if (escapedDisplay) {
-    return escapedDisplay + ' (' + highlightedEmail + ')';
-  } else {
-    return highlightedEmail;
-  }
+  const domain = extractDomainFromEmail(email);
+  if (!domain) return email;
+  const prefix = displayName ? displayName + ' (' : '';
+  const text = prefix + email + (prefix ? ')' : '');
+  return highlightPart(text, prefix.length + email.indexOf('@') + 1, domain.length,
+    getDomainHighlightClass(domain, senderDomain, originalUrl, resolvedUrl));
 }
 
-// Highlight domains in URLs based on matching logic
 function highlightUrlDomains(url, senderDomain, resolvedUrl, isOriginalUrl) {
-  if (!url) return '';
-  
-  const urlDomain = extractDomainFromUrl(url);
-  const escapedUrl = escapeHtml(url);
-  
-  if (!urlDomain) return escapedUrl;
-  
-  // Special case: For original URLs with resolved URLs, check if we should skip highlighting
-  if (resolvedUrl && isOriginalUrl) {
-    const resolvedDomain = extractDomainFromUrl(resolvedUrl);
-    if (resolvedDomain && domainsMatch(senderDomain, resolvedDomain)) {
-      // Sender matches resolved, so don't highlight original (return plain)
-      return escapedUrl;
-    }
+  const domain = extractDomainFromUrl(url);
+  if (!domain) return url || '';
+  if (resolvedUrl && isOriginalUrl && domainsMatch(senderDomain, extractDomainFromUrl(resolvedUrl))) {
+    return url;
   }
-  
-  // Use unified domain matching logic for highlighting
-  const highlightClass = getDomainHighlightClass(urlDomain, senderDomain, url, resolvedUrl);
-  
-  // Replace domain in URL with highlighted version
-  const escapedDomain = urlDomain.replace(DOMAIN_ESCAPE_REGEX, '\\$&');
-  const domainRegex = new RegExp('(https?:\\/\\/)(' + escapedDomain + ')', 'i');
-  return escapedUrl.replace(domainRegex, '$1<span class="' + highlightClass + '">$2</span>');
+  const start = url.indexOf('://') + 3;
+  if (url.slice(start, start + domain.length).toLowerCase() !== domain) return url;
+  return highlightPart(url, start, domain.length,
+    getDomainHighlightClass(domain, senderDomain, url, resolvedUrl));
 }
-
-
 
 /* ==============================================
    STATE MANAGEMENT FUNCTIONS
@@ -302,15 +257,15 @@ function showState(stateId, domains, preserveDetails = false) {
       // Handle phishing state domain population
       if (domains.phishingSenderDisplay) {
         const phishingSenderDisplayEl = document.getElementById('phishing-sender-display') || document.getElementById('non-resolve-phishing-sender-display');
-        if (phishingSenderDisplayEl) phishingSenderDisplayEl.innerHTML = domains.phishingSenderDisplay;
+        if (phishingSenderDisplayEl) phishingSenderDisplayEl.textContent = domains.phishingSenderDisplay;
       }
       if (domains.phishingSenderEmail) {
         const phishingSenderEmailEl = document.getElementById('phishing-sender-email') || document.getElementById('non-resolve-phishing-sender-email');
-        if (phishingSenderEmailEl) phishingSenderEmailEl.innerHTML = domains.phishingSenderEmail;
+        if (phishingSenderEmailEl) phishingSenderEmailEl.textContent = domains.phishingSenderEmail;
       }
       if (domains.phishingLinkDomain) {
         const phishingLinkDomainEl = document.getElementById('phishing-link-domain') || document.getElementById('non-resolve-phishing-link-domain');
-        if (phishingLinkDomainEl) phishingLinkDomainEl.innerHTML = domains.phishingLinkDomain;
+        if (phishingLinkDomainEl) phishingLinkDomainEl.textContent = domains.phishingLinkDomain;
       }
     }
     updateMobileSummary(stateEl, domains);
@@ -378,17 +333,17 @@ function populateTechnicalDetails(data, opts, templateData, warningDefinitions) 
       if (displayTitle.length > 100) {
         displayTitle = displayTitle.substring(0, 97) + '...';
       }
-      return escapeHtml(displayTitle);
+      return displayTitle;
     })() : '',
     'tech-warning': (data && data.warning) ? (() => {
       const warningType = parseWarningType(data.warning);
       const warningDef = warningDefinitions[warningType];
       if (warningDef) {
-        return escapeHtml(warningDef.header || warningType);
+        return warningDef.header || warningType;
       }
-      return escapeHtml(warningType);
+      return warningType;
     })() : '',
-    'tech-block-reason': escapeHtml((data && data.block) || opts.block_reason || '')
+    'tech-block-reason': (data && data.block) || opts.block_reason || ''
   };
   
   // Update all technical details elements
@@ -412,13 +367,7 @@ function updateTechnicalDetails(techDetailsMap) {
   for (const [elementId, value] of Object.entries(techDetailsMap)) {
     const element = document.getElementById(elementId);
     if (element) {
-      try {
-        // Use innerHTML with escaped content for security
-        element.innerHTML = value;
-      } catch (error) {
-        // Fallback to innerText if innerHTML fails
-        element.innerText = value;
-      }
+      element.replaceChildren(value);
     } else {
       // Element not found - blank it out in case HTML had temp value
       console.warn(`Technical details element not found: ${elementId}`);
@@ -738,6 +687,8 @@ function initializeGuard(opts, jsStrings, warningDefinitions, templateData) {
   jsStrings = jsStrings || {};
   warningDefinitions = warningDefinitions || {};
   templateData = templateData || {};
+  const toggle = document.getElementById('technical-details-section');
+  if (toggle && !toggle.onclick) toggle.onclick = toggleTechnicalDetails;
   opts.jsStrings = jsStrings;
   opts.url = templateData.url || opts.url;
 
@@ -792,6 +743,6 @@ function initializeGuard(opts, jsStrings, warningDefinitions, templateData) {
   // Initialize URL highlighting for existing elements
   var urlEl = document.getElementById('url');
   if (urlEl) {
-    urlEl.innerHTML = highlightUrlDomains(urlEl.textContent, opts.sender_domain, null, false);
+    urlEl.replaceChildren(highlightUrlDomains(urlEl.textContent, opts.sender_domain, null, false));
   }
 }

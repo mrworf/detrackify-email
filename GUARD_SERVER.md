@@ -415,6 +415,11 @@ To test a new language template:
 - **Use appropriate fonts** for languages with special characters
 - **Keep it simple** to not scare or baffle regular users
 
+When customizing templates, serialize script values with Jinja’s `tojson`
+filter. Use text nodes for mail and destination data. Deploy the templates
+and shared script together. Regenerate `common.min.js` with `python minify_js.py`
+after editing the source. An older minified file is ignored.
+
 ## Mobile warning page
 
 On narrow screens (up to 768 CSS pixels) and short landscape touch screens,

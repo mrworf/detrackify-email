@@ -28,3 +28,10 @@ test('the original destination never inherits the resolved verdict', () => {
   assert.equal(restored.hash, 'final');
   assert.equal(restored.safe, true);
 });
+
+test('displayed host agrees with browser URL parsing', () => {
+  for (const url of ['https://Example.org?order=1', 'https://mail.example.org:443/',
+                     'https://[::1]/', 'https://bücher.example/']) {
+    assert.equal(guard.extractDomainFromUrl(url), new URL(url).hostname);
+  }
+});

@@ -56,3 +56,18 @@ def test_responsive_guard_controls(template_name, resolve):
     assert toggle['aria-expanded'] == 'false'
     assert page.find(id=toggle['aria-controls']).select_one('#use-original-checkbox')
     assert len(page.select('svg.mobile-icon')) == (5 if resolve else 4)
+
+
+@pytest.mark.parametrize('template_name', TEMPLATES)
+def test_guard_script_preserves_plain_text(template_name):
+    import json
+    import re
+
+    env = jinja2.Environment(loader=jinja2.FileSystemLoader('templates'), autoescape=True)
+    value = "O'Brien & Co <Sales>\nLine 2"
+    fields = dict.fromkeys(('display', 'sender_email', 'sender_display', 'block_reason'), value)
+    html = env.get_template(template_name).render(**fields)
+    for key in fields:
+        match = re.search(rf'^    {key}: (.+?),?$', html, re.MULTILINE)
+        assert match and '<Sales>' not in match[1]
+        assert json.loads(match[1]) == value

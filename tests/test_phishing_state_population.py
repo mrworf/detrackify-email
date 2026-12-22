@@ -40,9 +40,9 @@ def test_phishing_state_elements_populated():
     assert 'id="phishing-link-domain"' in html
     
     # Check that the template data is correctly passed to JavaScript
-    assert 'sender_email: \'security@fake-microsoft.com\'' in html
-    assert 'sender_display: \'Microsoft Security Team\'' in html
-    assert 'block_reason: \'phishy\'' in html
+    assert 'sender_email: "security@fake-microsoft.com"' in html
+    assert 'sender_display: "Microsoft Security Team"' in html
+    assert 'block_reason: "phishy"' in html
     assert 'url: "https://fake-microsoft.com/login"' in html
     
     # Check that the phishing state is properly structured
@@ -84,9 +84,9 @@ def test_phishing_state_non_resolve_mode():
     assert 'id="non-resolve-phishing-link-domain"' in html
     
     # Check that the template data is correctly passed to JavaScript
-    assert 'sender_email: \'service@fake-paypal.com\'' in html
-    assert 'sender_display: \'PayPal Customer Service\'' in html
-    assert 'block_reason: \'phishy\'' in html
+    assert 'sender_email: "service@fake-paypal.com"' in html
+    assert 'sender_display: "PayPal Customer Service"' in html
+    assert 'block_reason: "phishy"' in html
     assert 'url: "https://fake-paypal.com/verify"' in html
 
 
@@ -122,7 +122,7 @@ def test_phishing_state_with_empty_sender_display():
     assert 'id="phishing-link-domain"' in html
     
     # Check that empty sender display is handled correctly
-    assert 'sender_display: \'\'' in html  # Empty string in JavaScript
+    assert 'sender_display: ""' in html
 
 
 def test_phishing_state_with_special_characters():
@@ -157,7 +157,7 @@ def test_phishing_state_with_special_characters():
     assert 'id="phishing-link-domain"' in html
     
     # Check that special characters are properly handled in JavaScript
-    assert 'sender_display: \'Bank & Trust Security Team\'' in html  # Raw characters in JavaScript
+    assert 'sender_display: "Bank \\u0026 Trust Security Team"' in html
 
 
 def test_phishing_state_javascript_initialization():

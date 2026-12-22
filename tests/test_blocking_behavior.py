@@ -33,7 +33,7 @@ def test_blocked_link_no_resolve_call():
     )
     
     # Check that the template loads common.js which handles blocking logic
-    assert 'src="/guard/common.js"' in html
+    assert 'src="/guard/common.js?v=' in html
     assert 'initializeGuard(' in html
     
     # Check that blocked state elements exist in the template
@@ -96,7 +96,7 @@ def test_blocked_link_no_continue_button():
     assert 'id="continueForm"' in html
     
     # Check that the template loads common.js which handles form visibility
-    assert 'src="/guard/common.js"' in html
+    assert 'src="/guard/common.js?v=' in html
     assert 'initializeGuard(' in html
 
 
@@ -124,7 +124,7 @@ def test_block_reason_in_technical_details():
     assert 'Block Reason:' in html
     
     # Check that the template loads common.js which handles block reasons
-    assert 'src="/guard/common.js"' in html
+    assert 'src="/guard/common.js?v=' in html
     assert 'initializeGuard(' in html
 
 
@@ -152,7 +152,7 @@ def test_non_resolve_blocked_behavior():
     assert 'id="tech-block-reason"' in html
     
     # Check that the template loads common.js which handles non-resolve blocking
-    assert 'src="/guard/common.js"' in html
+    assert 'src="/guard/common.js?v=' in html
     assert 'initializeGuard(' in html
 
 
@@ -175,7 +175,7 @@ def test_resolve_response_blocking():
     )
     
     # Check that the template loads common.js which handles resolve response blocking
-    assert 'src="/guard/common.js"' in html
+    assert 'src="/guard/common.js?v=' in html
     assert 'initializeGuard(' in html
     
     # Block reason should only appear in technical details, not in main UI
@@ -212,7 +212,7 @@ def test_phishing_blocks_different_from_admin_blocks():
     assert 'id="phishing-link-domain"' in html
     
     # Check that the template loads common.js which handles phishing cases
-    assert 'src="/guard/common.js"' in html
+    assert 'src="/guard/common.js?v=' in html
     assert 'initializeGuard(' in html
 
 
@@ -277,7 +277,7 @@ def test_block_reason_display_priority():
     )
     
     # Check that the template loads common.js which handles block reason priority logic
-    assert 'src="/guard/common.js"' in html
+    assert 'src="/guard/common.js?v=' in html
     assert 'initializeGuard(' in html
     
     # Check that technical details structure exists for block reasons
