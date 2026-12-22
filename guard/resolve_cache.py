@@ -1,4 +1,5 @@
 """Thread-safe cache for resolved URLs for the guard server."""
+import tempfile
 import threading
 import time
 import json
@@ -34,13 +35,17 @@ class ResolveCache:
     def prune(self):
         now = time.time()
         with self.lock:
-            keys = [k for k, v in self.data.items() if now - v.get('ts', 0) > self.max_age]
+            keys = [k for k, v in self.data.items() if now - v.get('ts', 0) >= self.max_age]
             for k in keys:
                 self.data.pop(k, None)
 
     def get(self, key):
         with self.lock:
-            return self.data.get(key)
+            entry = self.data.get(key)
+            if entry is not None and time.time() - entry.get('ts', 0) >= self.max_age:
+                self.data.pop(key)
+                return None
+            return entry
 
     def set(self, key, url, title='', warning=None, block_reason=None):
         entry = {'url': url, 'title': title or '', 'ts': time.time()}
@@ -58,8 +63,23 @@ class ResolveCache:
         if not self.path:
             return
         try:
-            with self.lock, open(self.path, 'w', encoding='utf-8') as fh:
-                json.dump(self.data, fh)
+            self.prune()
+            directory = os.path.dirname(os.path.abspath(self.path))
+            with self.lock:
+                # Publish only complete snapshots, with owner-only permissions.
+                temporary = tempfile.NamedTemporaryFile(mode='w', encoding='utf-8',
+                                                        dir=directory, delete=False)
+                try:
+                    with temporary as fh:
+                        json.dump(self.data, fh)
+                        fh.flush()
+                        os.fsync(fh.fileno())
+                    os.replace(temporary.name, self.path)
+                finally:
+                    try:
+                        os.unlink(temporary.name)
+                    except FileNotFoundError:
+                        pass
         except Exception:
             logging.exception('Failed to save cache file')
 

@@ -457,8 +457,8 @@ decision before redirecting. Failed resolution requests cannot fall back to a
 direct redirect. A blocked decision issues no continuation credentials.
 The countdown is a browser prompt, not a server-enforced waiting period.
 The cache key is `SHA256(data + SHA256(data))` where `data` is the base64-encoded link payload.
-Entries older than the configured number of days are pruned every 24 hours and
-the cache never grows beyond the specified maximum size.
+Expired entries are rejected on read and pruned daily. Snapshot replacement requires write access to the cache directory. Use a separate file per writer.
+The cache never grows beyond the specified maximum size.
 
 ## Endpoints
 
