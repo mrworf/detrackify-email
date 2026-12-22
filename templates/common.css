@@ -562,44 +562,160 @@ body {
    MOBILE RESPONSIVE
    ============================================== */
 
-@media (max-width: 768px) {
-    .content-container {
-        padding: 10px;
-    }
-    
-    .main-box {
-        width: 95vw;
-        max-width: 95vw;
-        padding: 20px 15px;
-    }
-    
-    #url-tooltip {
-        max-width: 90vw;
-        font-size: 11px;
-        padding: 10px 14px;
-        border-radius: 6px;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-    }
-    
-    #url {
-        padding: 8px 0;
-        min-height: 24px;
-    }
-    
-    .modal-content {
-        width: 95%;
-        margin: 10px;
-    }
-    
-    .modal-header,
-    .modal-body,
-    .modal-footer {
-        padding: 15px;
-    }
-    
-    .modal-header h3 {
-        font-size: 18px;
-    }
-    
+.mobile-summary, .selected-original, .mobile-icon {
+    display: none;
+}
 
+.technical-details-toggle {
+    display: block;
+    width: 100%;
+    background: transparent;
+    border: 0;
+    border-top: 1px solid #dee2e6;
+    font-family: inherit;
+}
+
+@media (max-width: 768px), (max-height: 480px) and (pointer: coarse) {
+    body {
+        color: #172537;
+        font: 1rem/1.5 system-ui, sans-serif;
+        padding: 12px clamp(16px, 5vw, 20px) 32px;
+        max-width: 32rem;
+        margin: auto;
+        overflow-wrap: anywhere;
+    }
+
+    .fixed-logo, .fixed-watermark {
+        position: static;
+        display: inline-block;
+        vertical-align: middle;
+        opacity: 1;
+    }
+
+    .fixed-logo img { display: block; width: 32px; height: 32px; }
+    .fixed-watermark { font-size: 1rem; font-weight: 600; }
+    .fixed-watermark a {
+        display: inline-block;
+        padding: 12px 6px;
+        color: #48596b;
+        text-decoration: none;
+    }
+    .fixed-watermark a::after { content: " Guard"; }
+
+    .content-container, .main-box {
+        display: block;
+        min-height: 0;
+        width: 100%;
+        max-width: none;
+        background: white;
+        border: 0;
+        padding: 0;
+        text-align: start;
+    }
+
+    .status-icon { display: none; }
+    .mobile-icon {
+        display: block;
+        width: 40px;
+        height: 40px;
+        margin: 22px 0 12px;
+        color: #a01f24;
+    }
+    .mobile-icon.warning { color: #995100; }
+    .mobile-icon.safe { color: #11663d; }
+    .mobile-icon.checking { color: #155ea4; }
+    h1 { font-size: 1.5rem; line-height: 1.22; margin: 0 0 12px; }
+    .has-summary > p { display: none; }
+    .mobile-summary:not([hidden]), .selected-original:not([hidden]) { display: block; }
+    .mobile-summary p { margin: 12px 0; }
+    .mobile-summary dl {
+        margin: 20px 0;
+        border-radius: 12px;
+        background: #f1f4f7;
+    }
+    .mobile-summary dl > div { padding: 14px 16px; }
+    .mobile-summary dt, .tech-detail-label {
+        font-size: .875rem;
+        font-weight: 600;
+        color: #465568;
+        text-align: start;
+        margin: 0;
+    }
+    .mobile-summary dd, .safe-domain {
+        margin: 3px 0 0;
+        font-size: 1.125rem;
+        font-weight: 650;
+        line-height: 1.4;
+        text-align: match-parent;
+    }
+    .mobile-summary dd + dt { margin-top: 12px; }
+    .mobile-summary .destination {
+        background: #fff0d4;
+        color: #713900;
+        border-radius: 0 0 12px 12px;
+    }
+    .safe-domain {
+        display: block;
+        direction: ltr;
+        unicode-bidi: isolate;
+        padding: 16px;
+        margin: 16px 0;
+        border: none;
+        border-radius: 12px;
+        color: #105735;
+        background: #e2f6eb;
+    }
+    .exit-hint, .selected-original { font-weight: 600; }
+    .selected-original { padding: 12px; background: #fff0d4; }
+
+    .button-large, #redirecting-state {
+        width: 100%;
+        min-height: 52px;
+        box-sizing: border-box;
+        padding: 12px;
+        font: 600 1rem/1.4 system-ui, sans-serif;
+        overflow-wrap: anywhere;
+    }
+    #cont:disabled { color: #475569; opacity: 1; }
+    .button-progress { background: #cbd5e1; }
+    .technical-details-toggle {
+        text-align: start;
+        padding: 14px 0;
+        color: #204d79;
+        font-size: 1rem;
+        min-height: 48px;
+    }
+    .technical-details-content { margin: 0; padding: 16px; }
+    .tech-detail-row { display: block; margin-bottom: 16px; }
+    .tech-detail-row:last-child { margin-bottom: 0; }
+    .tech-detail-value, .tech-detail-value.selectable {
+        word-break: normal;
+        user-select: text;
+        font-size: 1rem;
+        text-align: start;
+    }
+    #tech-link-choice-row label {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 48px;
+        font-family: system-ui, sans-serif;
+    }
+    #use-original-checkbox { flex: none; width: 22px; height: 22px; margin: 0; }
+    .modal-content {
+        width: calc(100% - 32px);
+        max-height: 90vh;
+        max-height: 90dvh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+    .modal-header, .modal-body, .modal-footer { padding: 16px; }
+    #warning-link { display: inline-block; padding-block: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .progress-bar-fill, .button-spinner, .spinner, .progress-message {
+        animation: none;
+    }
+    .button-progress { transition: none; }
 }

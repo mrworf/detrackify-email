@@ -43,7 +43,7 @@ def test_phishing_state_elements_populated():
     assert 'sender_email: \'security@fake-microsoft.com\'' in html
     assert 'sender_display: \'Microsoft Security Team\'' in html
     assert 'block_reason: \'phishy\'' in html
-    assert 'url: \'https://fake-microsoft.com/login\'' in html
+    assert 'url: "https://fake-microsoft.com/login"' in html
     
     # Check that the phishing state is properly structured
     assert 'This link may be a phishing attempt' in html
@@ -87,7 +87,7 @@ def test_phishing_state_non_resolve_mode():
     assert 'sender_email: \'service@fake-paypal.com\'' in html
     assert 'sender_display: \'PayPal Customer Service\'' in html
     assert 'block_reason: \'phishy\'' in html
-    assert 'url: \'https://fake-paypal.com/verify\'' in html
+    assert 'url: "https://fake-paypal.com/verify"' in html
 
 
 def test_phishing_state_with_empty_sender_display():

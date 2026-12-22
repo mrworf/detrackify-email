@@ -33,3 +33,26 @@ def test_original_url_has_highlight_class(template_name):
     assert 'id="checking-state"' in html
     assert 'id="safe-state"' in html
     assert 'id="unsafe-state"' in html
+
+
+@pytest.mark.parametrize('template_name', TEMPLATES)
+@pytest.mark.parametrize('resolve', [True, False])
+def test_responsive_guard_controls(template_name, resolve):
+    """Both guard modes expose one accessible set of controls in each locale."""
+    from bs4 import BeautifulSoup
+
+    env = jinja2.Environment(loader=jinja2.FileSystemLoader('templates'))
+    html = env.get_template(template_name).render(resolve=resolve, ts=0)
+    page = BeautifulSoup(html, 'html.parser')
+    assert page.select_one('meta[name=viewport]')['content'] == 'width=device-width, initial-scale=1'
+    assert page.html['lang'] in template_name or template_name == 'guard_warning.html'
+    if page.html['lang'] == 'ar':
+        assert page.html['dir'] == 'rtl'
+    assert page.select_one('.mobile-summary .exit-hint').get_text(strip=True)
+    assert page.select_one('.mobile-summary .destination dd')['dir'] == 'ltr'
+    assert page.select_one('#tech-original-url')['dir'] == 'ltr'
+    assert len(page.select('form#continueForm #cont[disabled]')) == 1
+    toggle = page.select_one('button#technical-details-section')
+    assert toggle['aria-expanded'] == 'false'
+    assert page.find(id=toggle['aria-controls']).select_one('#use-original-checkbox')
+    assert len(page.select('svg.mobile-icon')) == (5 if resolve else 4)

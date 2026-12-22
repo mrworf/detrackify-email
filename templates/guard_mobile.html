@@ -1,0 +1,24 @@
+{# Shared mobile summary. Values mirror the active desktop state. #}
+<section class="mobile-summary" hidden>
+  <p class="phishing">{{ phishing }}</p>
+  <p class="mismatch">{{ mismatch }}</p>
+  <p class="unverified" hidden>{{ unverified }}</p>
+  <dl>
+    <div class="identity">
+      <dt>{{ name }}</dt>
+      <dd data-source="phishing-sender-display" dir="auto"></dd>
+      <dt>{{ email }}</dt>
+      <dd data-source="phishing-sender-email" dir="ltr"></dd>
+    </div>
+    <div class="sender">
+      <dt>{{ sender }}</dt>
+      <dd data-source="sender-domain" dir="ltr"></dd>
+    </div>
+    <div class="destination">
+      <dt>{{ destination }}</dt>
+      <dd dir="ltr"></dd>
+    </div>
+  </dl>
+  <p class="exit-hint">{{ exit_hint }}</p>
+</section>
+<p class="selected-original" dir="auto" role="status" hidden></p>

@@ -203,7 +203,30 @@ function highlightUrlDomains(url, senderDomain, resolvedUrl, isOriginalUrl) {
    STATE MANAGEMENT FUNCTIONS
    ============================================== */
 
-// Show the appropriate state based on the scenario
+// Reuse the active warning's text, including its unknown-value fallbacks.
+function updateMobileSummary(state, domains) {
+  const summary = document.querySelector('.mobile-summary');
+  const phishing = state.id.includes('phishing');
+  const unsafe = state.id.includes('unsafe');
+  summary.hidden = !(phishing || unsafe);
+  if (summary.hidden) return;
+
+  state.classList.add('has-summary');
+  summary.querySelector('.phishing').hidden = !phishing;
+  summary.querySelector('.identity').hidden = !phishing;
+  summary.querySelector('.sender').hidden = phishing;
+  summary.querySelector('.mismatch').hidden = phishing || domains.unverified ||
+    !domains.senderDomain || domains.senderDomain === 'unknown' || domains.unsafeDomain === 'unknown';
+  summary.querySelector('.unverified').hidden = !domains.unverified;
+  const destination = summary.querySelector('.destination dd');
+  destination.dataset.source = phishing ? 'phishing-link-domain' : 'unsafe-domain';
+  const prefix = state.id.startsWith('non-resolve') ? 'non-resolve-' : '';
+  for (const field of summary.querySelectorAll('[data-source]')) {
+    field.textContent = document.getElementById(prefix + field.dataset.source).textContent;
+  }
+}
+
+
 function showState(stateId, domains) {
   // Hide all states
   const states = ['checking-state', 'safe-state', 'unsafe-state', 'blocked-state', 'phishing-state',
@@ -289,6 +312,7 @@ function showState(stateId, domains) {
         if (phishingLinkDomainEl) phishingLinkDomainEl.innerHTML = domains.phishingLinkDomain;
       }
     }
+    updateMobileSummary(stateEl, domains);
   }
 }
 
@@ -300,6 +324,7 @@ function setTechnicalDetailsToggleState(isOpen) {
   const arrow = document.getElementById('tech-details-arrow');
   const textEl = document.getElementById('tech-details-toggle-text');
   const s = (window.guardOpts && window.guardOpts.jsStrings) || {};
+  document.getElementById('technical-details-section').setAttribute('aria-expanded', String(isOpen));
   const hideStr = s.tech_details_hide || 'Hide Details';
   const showStr = s.tech_details_show || 'Show Details';
   if (arrow) arrow.textContent = isOpen ? '▼' : '▶';
@@ -371,19 +396,21 @@ function populateTechnicalDetails(data, opts, templateData, warningDefinitions) 
   // Handle visibility and special cases
   handleTechnicalDetailsVisibility(opts, data);
 
-  // Handle original URL label based on resolve mode
-  const techOriginalLabel = document.getElementById('tech-original-label');
-  if (techOriginalLabel) {
-    techOriginalLabel.textContent = opts.resolve ? 'Original Link:' : 'Link:';
-  }
-
   // Link-choice row: set checkbox label and ensure unchecked when original differs from resolved
   if (opts.resolve && data && data.original_url) {
     const jsStrings = opts.jsStrings || (window.guardOpts && window.guardOpts.jsStrings) || {};
     const labelEl = document.getElementById('use-original-label');
     const cb = document.getElementById('use-original-checkbox');
     if (labelEl) labelEl.textContent = jsStrings.use_original_label || 'Use the original link from the email.';
-    if (cb) cb.checked = false;
+    if (cb) {
+      cb.checked = false;
+      const selected = document.querySelector('.selected-original');
+      cb.onchange = () => {
+        selected.hidden = !cb.checked;
+        selected.textContent = document.getElementById('tech-original-label').textContent +
+          ' ' + extractDomainFromUrl(data.original_url);
+      };
+    }
   }
 }
 
@@ -521,7 +548,7 @@ function handleNonResolveMode(opts, warningDefinitions) {
     var domainsMatchResult = domainsMatch(urlDomain, senderDomain);
     
     if (domainsMatchResult) {
-      showState('non-resolve-safe', { safeDomain: senderDomain });
+      showState('non-resolve-safe', { safeDomain: urlDomain });
       setupButtonImmediate(true, s);
     } else {
       showState('non-resolve-unsafe', { 
@@ -589,7 +616,7 @@ function handleResolveMode(opts, warningDefinitions) {
     }
 
     // Check for auto redirect before minimum display time
-    if (opts.auto_redirect && data.domains_match && !data.block && !data.warning) {
+    if (opts.auto_redirect && data.domains_match && !blockReason && !data.block && !data.warning) {
       var startField = document.querySelector('input[name="ts"]');
       if (startField && opts.timeout_ms) {
         var startVal = parseFloat(startField.value) || Date.now() / 1000;
@@ -612,33 +639,18 @@ function handleResolveMode(opts, warningDefinitions) {
     var remainingTime = isSafeLink ? 0 : Math.max(0, minDisplayTime - elapsed);
     
     setTimeout(function() {
-      // Handle different resolution outcomes
-      if (data.block) {
+      if (data.block || hasBlockingWarning) {
         showState('blocked-state');
-      } else if (blockReason && typeof blockReason === 'string' && blockReason.trim().length > 0) {
-        // Original block reason
-        showState('blocked-state');
-      } else if (data.warning && opts.deny_on_warnings) {
-        const warningType = parseWarningType(data.warning);
-        
-        if (opts.deny_on_warnings.includes(warningType)) {
-          showState('blocked-state');
-          return;
-        }
+        populateTechnicalDetails(data, opts, templateData, warningDefinitions);
+        return;
       }
-      
-      // Show warning modal if needed (but not blocking)
-      if (data.warning && !(opts.deny_on_warnings && opts.deny_on_warnings.includes(parseWarningType(data.warning)))) {
-        // Handle non-blocking warnings - for now, continue with normal flow
-        // Could show a modal here if needed
-      }
-      
+
       // Extract resolved domain
       var resolvedDomain = extractDomainFromUrl(data.url);
       var senderDomain = opts.sender_domain;
       
-      // Check for phishing first (if block reason is phishy)
-      
+      const failed = data.warning && ['connection_error', 'connection_timeout', 'too_many_redirects',
+        'request_error', 'unexpected_error'].includes(parseWarningType(data.warning));
       if (blockReason === 'phishy') {
         const phishingDomains = preparePhishingDomains(
           templateData.sender_email || opts.sender_email, 
@@ -647,15 +659,17 @@ function handleResolveMode(opts, warningDefinitions) {
           data.url, 
           opts.sender_domain
         );
+        phishingDomains.unverified = failed;
         showState('phishing-state', phishingDomains);
         setupButton(false, s);
-      } else if (data.domains_match) {
+      } else if (data.domains_match && !failed) {
         // Use backend's domain match result - safe link, enable immediately
         showState('safe-state', { safeDomain: resolvedDomain || senderDomain });
         setupButtonImmediate(true, s);
       } else {
         showState('unsafe-state', { 
           senderDomain: senderDomain, 
+          unverified: failed,
           unsafeDomain: resolvedDomain 
         });
         setupButton(false, s);
@@ -675,10 +689,18 @@ function handleResolveMode(opts, warningDefinitions) {
       var senderDomain = opts.sender_domain;
       var urlDomain = extractDomainFromUrl(opts.url);
       
-      showState('unsafe-state', { 
-        senderDomain: senderDomain, 
-        unsafeDomain: urlDomain || 'unknown' 
-      });
+      // The original signed guard route accepts POST without a resolution hash.
+      document.getElementById('continueForm').removeAttribute('action');
+      if (blockReason === 'phishy') {
+        const domains = preparePhishingDomains(templateData.sender_email, templateData.sender_display, opts.url);
+        showState('phishing-state', { ...domains, unverified: true });
+      } else {
+        showState('unsafe-state', {
+          unverified: true,
+          senderDomain: senderDomain,
+          unsafeDomain: urlDomain || 'unknown'
+        });
+      }
       setupButton(false, s);
       
       // Populate technical details for error case
@@ -701,6 +723,22 @@ function initializeGuard(opts, jsStrings, warningDefinitions, templateData) {
   warningDefinitions = warningDefinitions || {};
   templateData = templateData || {};
   opts.jsStrings = jsStrings;
+  opts.url = templateData.url || opts.url;
+
+  // Form submit: when "use original" is checked, swap #final and #hash before submit
+  var form = document.getElementById('continueForm');
+  if (form) {
+    form.addEventListener('submit', function() {
+      var opt = window.guardOriginalOption;
+      var cb = document.getElementById('use-original-checkbox');
+      var finalEl = document.getElementById('final');
+      var hashEl = document.getElementById('hash');
+      if (opt && cb && cb.checked && finalEl && hashEl) {
+        finalEl.value = opt.url;
+        hashEl.value = opt.hash;
+      }
+    });
+  }
 
   // Check for blocking reason from server-side or template data
   var blockReason = templateData.block_reason || opts.block_reason || '';
@@ -748,21 +786,6 @@ function initializeGuard(opts, jsStrings, warningDefinitions, templateData) {
   } else {
     // Non-resolve mode - compare domains immediately
     handleNonResolveMode(opts, warningDefinitions);
-  }
-
-  // Form submit: when "use original" is checked, swap #final and #hash before submit
-  var form = document.getElementById('continueForm');
-  if (form) {
-    form.addEventListener('submit', function() {
-      var opt = window.guardOriginalOption;
-      var cb = document.getElementById('use-original-checkbox');
-      var finalEl = document.getElementById('final');
-      var hashEl = document.getElementById('hash');
-      if (opt && cb && cb.checked && finalEl && hashEl) {
-        finalEl.value = opt.url;
-        hashEl.value = opt.hash;
-      }
-    });
   }
 
   // Initialize URL highlighting for existing elements

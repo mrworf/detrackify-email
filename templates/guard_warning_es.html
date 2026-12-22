@@ -1,8 +1,9 @@
 <!doctype html>
 <!-- Machine-generated translation / Traducción automática -->
-<html>
+<html lang="es">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Detrackify Guard</title>
 <link rel="stylesheet" href="/guard/common.css">
 <script src="/guard/common.js"></script>
@@ -11,6 +12,7 @@
 <!-- All common styles are now in common.css -->
 </head>
 <body>
+{% from "guard_icons.html" import icon %}
 <!-- Fixed logo and watermark -->
 <div class="fixed-logo">
   <img src="/resource/phishing.png" alt="Detrackify Logo">
@@ -24,11 +26,12 @@
 <!-- Main content -->
 <div id="full-content" class="content-container">
   <div class="main-box">
+    <div role="status" aria-atomic="true">
     
     <!-- Resolve mode: Checking state -->
     {% if resolve %}
     <div id="checking-state">
-      <div class="status-icon">🔍</div>
+      {{ icon("checking", "🔍") }}
       <h1>Comprobando este enlace por tu seguridad</h1>
       <div class="progress-bar">
         <div class="progress-bar-fill"></div>
@@ -37,28 +40,28 @@
     
     <!-- Safe state (green check) -->
     <div id="safe-state" class="hidden">
-      <div class="status-icon">✅</div>
+      {{ icon("safe", "✅") }}
       <h1>Este enlace parece seguro</h1>
       <p>El remitente y el enlace van ambos a <span class="domain-highlight safe-domain" id="safe-domain"></span></p>
     </div>
     
     <!-- Unsafe state (yellow triangle) -->
     <div id="unsafe-state" class="hidden">
-      <div class="status-icon">⚠️</div>
+      {{ icon("warning", "⚠️") }}
       <h1>Este enlace puede ser inseguro</h1>
       <p>El correo es de <span class="domain-highlight" id="sender-domain"></span> pero el enlace lleva en realidad a <span class="domain-highlight unsafe-domain" id="unsafe-domain"></span></p>
     </div>
     
     <!-- Blocked state (stop sign) -->
     <div id="blocked-state" class="hidden">
-      <div class="status-icon">🛑</div>
+      {{ icon("blocked", "🛑") }}
       <h1>Este enlace ha sido bloqueado</h1>
       <p>El administrador ha bloqueado el acceso a este enlace debido a preocupaciones de seguridad.</p>
     </div>
     
     <!-- Phishing state (warning triangle) -->
     <div id="phishing-state" class="hidden">
-      <div class="status-icon">❌</div>
+      {{ icon("phishing", "❌") }}
       <h1>Este enlace puede ser un intento de phishing</h1>
       <p>El nombre del remitente <span class="domain-highlight" id="phishing-sender-display"></span> no se relaciona con la dirección de correo <span class="domain-highlight" id="phishing-sender-email"></span> ni con el destino del enlace <span class="domain-highlight" id="phishing-link-domain"></span></p>
     </div>
@@ -66,30 +69,42 @@
     {% else %}
     <!-- Non-resolve mode states -->
     <div id="non-resolve-safe" class="hidden">
-      <div class="status-icon">✅</div>
+      {{ icon("safe", "✅") }}
       <h1>Este enlace parece seguro</h1>
       <p>El remitente y el enlace van ambos a <span class="domain-highlight safe-domain" id="non-resolve-safe-domain"></span></p>
     </div>
     
     <div id="non-resolve-unsafe" class="hidden">
-      <div class="status-icon">⚠️</div>
+      {{ icon("warning", "⚠️") }}
       <h1>Este enlace puede ser inseguro</h1>
       <p>El correo es de <span class="domain-highlight" id="non-resolve-sender-domain"></span> pero el enlace lleva a <span class="domain-highlight unsafe-domain" id="non-resolve-unsafe-domain"></span></p>
     </div>
     
     <div id="non-resolve-phishing" class="hidden">
-      <div class="status-icon">❌</div>
+      {{ icon("phishing", "❌") }}
       <h1>Este enlace puede ser un intento de phishing</h1>
       <p>El nombre del remitente <span class="domain-highlight" id="non-resolve-phishing-sender-display"></span> no se relaciona con la dirección de correo <span class="domain-highlight" id="non-resolve-phishing-sender-email"></span> ni con el destino del enlace <span class="domain-highlight" id="non-resolve-phishing-link-domain"></span></p>
     </div>
     
     <div id="non-resolve-blocked" class="hidden">
-      <div class="status-icon">🛑</div>
+      {{ icon("blocked", "🛑") }}
       <h1>Este enlace ha sido bloqueado</h1>
       <p>El administrador ha bloqueado el acceso a este enlace debido a preocupaciones de seguridad.</p>
     </div>
     {% endif %}
     
+    {% with sender="Correo de",
+        destination="Destino del enlace",
+        name="Nombre del remitente",
+        email="Correo electrónico",
+        phishing="El nombre del remitente no coincide con la dirección de correo ni con el destino del enlace.",
+        mismatch="El correo y el destino usan dominios diferentes.",
+        exit_hint="Si tienes dudas, cierra esta pestaña o vuelve atrás.",
+        unverified="No se pudo verificar el destino. Este es el enlace original." %}
+      {% include "guard_mobile.html" %}
+    {% endwith %}
+    </div>
+
     <!-- Form (hidden for blocked states) -->
     <form method="post" action="{% if resolve %}/guard/go{% endif %}" autocomplete="off" id="continueForm">
       <input type="hidden" name="ts" value="{{ ts }}">
@@ -98,16 +113,16 @@
         <div class="button-progress" id="button-progress"></div>
         <span id="button-text">Ir al sitio web</span>
       </button>
-      <div id="redirecting-state" class="hidden">
+      <div role="status" id="redirecting-state" class="hidden">
         <div class="button-spinner"></div>
         <span id="redirecting-text">Redirigiendo...</span>
       </div>
     </form>
     
     <!-- Technical details section (shared across all states) -->
-    <div class="technical-details-toggle" id="technical-details-section" onclick="toggleTechnicalDetails()">
-      <span id="tech-details-arrow">▶</span> <span id="tech-details-toggle-text">Mostrar detalles</span>
-    </div>
+    <button type="button" aria-expanded="false" aria-controls="technical-details" class="technical-details-toggle" id="technical-details-section" onclick="toggleTechnicalDetails()">
+      <span id="tech-details-arrow" aria-hidden="true">▶</span> <span id="tech-details-toggle-text">Mostrar detalles</span>
+    </button>
     <div class="technical-details-content" id="technical-details">
       <div class="tech-detail-row">
         <div class="tech-detail-label">Remitente:</div>
@@ -118,8 +133,8 @@
         <div class="tech-detail-value selectable" id="tech-link-name"></div>
       </div>
       <div class="tech-detail-row" id="tech-original-row">
-        <div class="tech-detail-label" id="tech-original-label">Enlace original:</div>
-        <div class="tech-detail-value" id="tech-original-url"></div>
+        <div class="tech-detail-label" id="tech-original-label">{% if not resolve %}Enlace:{% else %}Enlace original:{% endif %}</div>
+        <div class="tech-detail-value" id="tech-original-url" dir="ltr"></div>
       </div>
       <div class="tech-detail-row" id="tech-link-choice-row" style="display:none;">
         <div class="tech-detail-label"></div>
@@ -129,7 +144,7 @@
       </div>
       <div class="tech-detail-row" id="tech-resolved-row">
         <div class="tech-detail-label">Enlace resuelto:</div>
-        <div class="tech-detail-value" id="tech-resolved-url"></div>
+        <div class="tech-detail-value" id="tech-resolved-url" dir="ltr"></div>
       </div>
       <div class="tech-detail-row" id="tech-title-row">
         <div class="tech-detail-label">Título de la página:</div>
@@ -254,7 +269,7 @@ const JS_STRINGS = {
 
 document.addEventListener('DOMContentLoaded', function () {
   const templateData = {
-    url: '{{ url | default("", true) }}',
+    url: {{ url | default("", true) | tojson }},
     sender_email: '{{ sender_email | default("", true) }}',
     sender_display: '{{ sender_display | default("", true) }}',
     display: '{{ display | default("", true) }}',

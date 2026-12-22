@@ -1,0 +1,11 @@
+{% macro icon(kind, emoji) %}
+<div class="status-icon" aria-hidden="true">{{ emoji }}</div>
+<svg aria-hidden="true" class="mobile-icon {{ kind }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+  {% if kind == "checking" %}<path d="M17 17l5 5M19 11a8 8 0 1 1-16 0 8 8 0 1 1 16 0"/>
+  {% elif kind == "safe" %}<path d="M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M7 12l3 3 7-7"/>
+  {% elif kind == "warning" %}<path d="M12 2L1 21h22ZM12 9v5m0 3v.2"/>
+  {% elif kind == "blocked" %}<path d="M8 2h8l6 6v8l-6 6H8l-6-6V8ZM7 12h10"/>
+  {% elif kind == "phishing" %}<path d="M12 2L1 21h22ZM12 9v5m0 3v.2"/>
+  {% endif %}
+</svg>
+{% endmacro %}

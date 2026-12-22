@@ -404,6 +404,18 @@ To test a new language template:
 - **Use appropriate fonts** for languages with special characters
 - **Keep it simple** to not scare or baffle regular users
 
+## Mobile warning page
+
+On narrow screens (up to 768 CSS pixels) and short landscape touch screens,
+Guard shows the sender and destination in stacked rows. For suspected phishing,
+it also separates the display name from the email address. If you are unsure,
+close the tab or go back. The countdown only enables the button.
+
+Tap **Show details** to inspect the full links, sender, link text, page title,
+warnings and block reason when available. If you select the original link,
+its domain appears above the button even after you collapse the details.
+Blocked links have no continue button.
+
 ## Link resolution
 
 When link resolution is enabled the server will attempt to determine the final
