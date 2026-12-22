@@ -33,9 +33,13 @@
 
 ## Quick Start
 
+For a new installation, generate a shared secret once with `openssl rand -hex 32`. Store it privately and set `GUARD_SALT` to that same value in each shell running the commands below. Reuse it across restarts. For an existing installation, keep your current private secret.
+
 ### Using Docker (Recommended)
 
 ```bash
+# Prepare the private YAML files as shown in DOCKER.md and export both config paths.
+
 # Start the guard server
 docker-compose up -d
 
@@ -44,7 +48,7 @@ python detrackify_email.py \
   --input email.eml \
   --output cleaned.eml \
   --guardserver http://localhost:9090 \
-  --guardsalt your_secure_salt \
+  --guardsalt "$GUARD_SALT" \
   --guardlink mismatch
 ```
 
@@ -55,14 +59,14 @@ python detrackify_email.py \
 pip install -r requirements.txt
 
 # Start guard server
-python detrackify_guard.py --salt your_secure_salt
+python detrackify_guard.py --salt "$GUARD_SALT"
 
 # Process an email
 python detrackify_email.py \
   --input email.eml \
   --output cleaned.eml \
   --guardserver http://localhost:9090 \
-  --guardsalt your_secure_salt \
+  --guardsalt "$GUARD_SALT" \
   --guardlink mismatch
 ```
 
@@ -153,7 +157,7 @@ Use `detrackify_url.py` to test guard server configurations:
 ```bash
 python detrackify_url.py \
   --server http://localhost:9090 \
-  --salt your_secure_salt \
+  --salt "$GUARD_SALT" \
   --url https://example.com \
   --from user@example.com
 ```
@@ -196,7 +200,7 @@ For direct MTA integration without LMTP:
 ```bash
 python detrackify_email.py \
   --guardserver https://guard.yourdomain.com \
-  --guardsalt your_shared_salt \
+  --guardsalt "$GUARD_SALT" \
   --guardlink mismatch
 ```
 
@@ -215,7 +219,7 @@ Guard resolution and remote image inspection permit only public addresses. They 
 Guard title lookups and mail image inspection limit each decoded final GET response to **5 MiB (5,242,880 bytes)** by default. Set `DETRACKIFY_MAX_RESPONSE_BYTES` to a positive byte count to override it. This limit does not cover intermediate redirects. Restrict outbound access at the network layer as well.
 
 - **Change the default salt**: Always use a secure random salt
-  Guard and the mail processor warn on shipped example values. Replace the mounted example YAML before deployment. Changing the secret invalidates previously generated links.
+  Guard rejects known example secrets, as do email and LMTP when guarded links are enabled. Replace the placeholder in each private YAML copy before deployment. Changing the secret invalidates previously generated links.
 - **Enable HTTPS**: Use SSL certificates in production
 - **Enable privacy mode**: Disable link logging in sensitive environments
 - **Regular updates**: Keep dependencies and container images updated

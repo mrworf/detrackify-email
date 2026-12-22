@@ -100,14 +100,14 @@ The `detrackify_url.py` tool can be used to test your guard server configuration
 # Test basic functionality
 python detrackify_url.py \
   --server http://localhost:9090 \
-  --salt test123 \
+  --salt "$GUARD_SALT" \
   --url https://example.com \
   --from user@example.com
 
 # Test with your configuration files
 python detrackify_url.py \
   --server http://localhost:9090 \
-  --salt your_secure_salt \
+  --salt "$GUARD_SALT" \
   --url https://trusted.example.com \
   --from admin@example.com \
   --to recipient@company.com
@@ -115,7 +115,7 @@ python detrackify_url.py \
 # Test blocked URLs
 python detrackify_url.py \
   --server http://localhost:9090 \
-  --salt your_secure_salt \
+  --salt "$GUARD_SALT" \
   --url https://malicious.com \
   --from spam@evil.com \
   --block blacklisted

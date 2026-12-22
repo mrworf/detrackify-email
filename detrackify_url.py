@@ -19,6 +19,7 @@ import json
 import sys
 import logging
 
+from common.config_loader import validate_guard_salt
 from common.utils import SharedUtils
 
 
@@ -38,6 +39,7 @@ def generate_guarded_url(server_url, salt, url, from_addr, to_addr=None, block_r
         The complete guarded URL
     """
     # Extract just the email address from the from_addr (in case it includes display name)
+    validate_guard_salt(salt)
     from_email = SharedUtils.extract_email_from_header(from_addr) or from_addr
     
     # Create the payload
@@ -72,16 +74,16 @@ def main():
         epilog="""
 Examples:
   # Basic usage
-  python detrackify_url.py --server http://localhost:9090 --salt test123 --url https://example.com --from user@example.com
+  python detrackify_url.py --server http://localhost:9090 --salt "$GUARD_SALT" --url https://example.com --from user@example.com
   
   # With recipient and block reason
-  python detrackify_url.py --server http://localhost:9090 --salt test123 --url https://malicious.com --from spam@evil.com --to victim@company.com --block blacklisted
+  python detrackify_url.py --server http://localhost:9090 --salt "$GUARD_SALT" --url https://malicious.com --from spam@evil.com --to victim@company.com --block blacklisted
   
   # Simulate phishing detection
-  python detrackify_url.py --server http://localhost:9090 --salt test123 --url https://example.com --from "Microsoft Security <fake@suspicious.com>" --block phishy --sender-display "Microsoft Security"
+  python detrackify_url.py --server http://localhost:9090 --salt "$GUARD_SALT" --url https://example.com --from "Microsoft Security <fake@suspicious.com>" --block phishy --sender-display "Microsoft Security"
   
   # With custom display text (via --display)
-  python detrackify_url.py --server http://localhost:9090 --salt test123 --url https://example.com --from user@example.com --display "Click here for special offer"
+  python detrackify_url.py --server http://localhost:9090 --salt "$GUARD_SALT" --url https://example.com --from user@example.com --display "Click here for special offer"
         """
     )
     
@@ -101,7 +103,10 @@ Examples:
     if args.verbose:
         logging.basicConfig(level=logging.INFO, format='%(message)s')
     
-    # Validate salt length
+    try:
+        validate_guard_salt(args.salt)
+    except ValueError as exc:
+        parser.error(str(exc))
     if len(args.salt) < 8:
         sys.stderr.write("Error: Salt must be at least 8 characters long\n")
         sys.exit(1)

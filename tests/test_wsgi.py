@@ -26,7 +26,7 @@ class TestWSGISetup:
         """Test that configuration can be loaded from environment variables."""
         # Set test environment variables
         test_env = {
-            'GUARD_SALT': 'test-salt-123',
+            'GUARD_SALT': 'wsgi-fixture-secret',
             'TIMEOUT': '10',
             'PRIVACY': 'true',
             'RESOLVE': 'head',
@@ -38,7 +38,7 @@ class TestWSGISetup:
             from guard.config import GuardConfig
             config = GuardConfig.from_env()
             
-            assert config.salt == 'test-salt-123'
+            assert config.salt == 'wsgi-fixture-secret'
             assert config.timeout == 10
             assert config.privacy is True
             assert config.resolve == 'head'
@@ -49,7 +49,7 @@ class TestWSGISetup:
     def test_app_creation_with_env(self):
         """Test that Flask app can be created with proper environment variables."""
         test_env = {
-            'GUARD_SALT': 'test-salt-123',
+            'GUARD_SALT': 'wsgi-fixture-secret',
             'TIMEOUT': '5',
             'LISTEN_IP': '127.0.0.1',
             'LISTEN_PORT': '9090',
@@ -77,7 +77,7 @@ class TestWSGISetup:
     def test_wsgi_app_with_env(self):
         """Test that WSGI app is created when GUARD_SALT is set."""
         test_env = {
-            'GUARD_SALT': 'test-salt-123',
+            'GUARD_SALT': 'wsgi-fixture-secret',
             'TIMEOUT': '5',
         }
         

@@ -42,6 +42,7 @@ from guard.config import GuardConfig
 from guard.resolve_cache import ResolveCache
 from guard.blacklist import Blacklist
 from guard.utils import GuardUtils
+from common.config_loader import validate_guard_salt
 from common.utils import SharedUtils
 from common.public_http import InvalidAddress, check_destination, configure_public_session
 from common.http_limits import read_body, response_limit
@@ -52,6 +53,7 @@ class GuardServer:
     """Flask app handling guarded link redirects."""
 
     def __init__(self, config: GuardConfig):
+        validate_guard_salt(config.salt)
         self.cfg = config
         self.app = Flask(__name__, template_folder=config.template_dir)
         # Force template reloading in development

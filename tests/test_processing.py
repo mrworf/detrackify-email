@@ -258,7 +258,7 @@ def test_all_email_types_guard_mode():
     the rewritten links contain proper authentication hashes.
     """
     guard_server = "https://guard.example.com"
-    guard_salt = "test-salt-123"
+    guard_salt = "mail-processing-fixture-secret"
     
     all_files = [
         (LEGIT_FILES, "legitimate"),

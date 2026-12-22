@@ -6,7 +6,19 @@ This guide explains how to deploy and run the Detrackify Guard Server using Dock
 
 ### Using Docker Compose (Recommended)
 
-The easiest way to get started is using the provided `docker-compose.yml`:
+Prepare private copies outside the repository before starting Compose. For a new installation, generate one secret with `openssl rand -hex 32` and store it securely. Set `common.salt` in both files to that same value. Guard and LMTP with guarded links enabled reject the shipped examples. Mounted YAML takes precedence over `GUARD_SALT`.
+
+```bash
+mkdir -p "$HOME/.config/detrackify"
+export GUARD_CONFIG_FILE="$HOME/.config/detrackify/guard.yml"
+export LMTP_CONFIG_FILE="$HOME/.config/detrackify/lmtp.yml"
+# First installation only
+cp -n examples/config_guard_server.yml "$GUARD_CONFIG_FILE"
+cp -n examples/config_lmtp.yml "$LMTP_CONFIG_FILE"
+chmod 600 "$GUARD_CONFIG_FILE" "$LMTP_CONFIG_FILE"
+```
+
+Edit both files before starting the services. Ensure the container users can read them. Keep both paths exported for subsequent Compose commands. Examples without mounted YAML assume you have exported the same secret as `GUARD_SALT`.
 
 ```bash
 # Start the guard server
@@ -29,14 +41,14 @@ docker pull ghcr.io/mrworf/detrackify-guard:latest
 docker run -d \
   --name detrackify-guard \
   -p 9090:9090 \
-  -v $(pwd)/examples/config_guard_server.yml:/app/config.yml:ro \
+  -v "$GUARD_CONFIG_FILE:/app/config.yml:ro" \
   ghcr.io/mrworf/detrackify-guard:latest
 
 # Or run with basic inline configuration via env (fallback)
 docker run -d \
   --name detrackify-guard \
   -p 9090:9090 \
-  -e GUARD_SALT=your_secure_salt_here \
+  -e GUARD_SALT \
   ghcr.io/mrworf/detrackify-guard:latest
 ```
 
@@ -102,7 +114,7 @@ The Docker build automatically excludes development tools during the build proce
 docker run -d \
   --name detrackify-guard \
   -p 9090:9090 \
-  -e GUARD_SALT=my-super-secret-salt-123 \
+  -e GUARD_SALT \
   -e TIMEOUT=10 \
   -e PRIVACY=true \
   -e RESOLVE=head \
@@ -130,7 +142,7 @@ services:
       - "9090:9090"
     # Mount unified configuration file (preferred). Auto-detected by entry point.
     volumes:
-      - ./examples/config_guard_server.yml:/app/config.yml:ro
+      - ${GUARD_CONFIG_FILE}:/app/config.yml:ro
       - ./templates:/app/templates:ro
       - ./resources:/app/resources:ro
       - ./cache:/app/cache
@@ -160,7 +172,7 @@ services:
     ports:
       - "9090:9090"
     volumes:
-      - ./examples/config_guard_server.yml:/app/config.yml:ro
+      - ${GUARD_CONFIG_FILE}:/app/config.yml:ro
       - ./templates:/app/templates:ro
       - ./resources:/app/resources:ro
       - ./cache:/app/cache
@@ -413,7 +425,7 @@ docker run -d \
   -p 9090:9090 \
   -v ./detrackify_guard.py:/app/detrackify_guard.py \
   -v ./guard:/app/guard \
-  -e GUARD_SALT=dev_salt \
+  -e GUARD_SALT \
   detrackify-guard:local
 ```
 
@@ -433,7 +445,7 @@ The `detrackify_url.py` tool can be used to test the guard server:
 # Generate a test URL for the running guard server
 python detrackify_url.py \
   --server http://localhost:9090 \
-  --salt your_secure_salt \
+  --salt "$GUARD_SALT" \
   --url https://example.com \
   --from user@example.com \
   --verbose
@@ -442,21 +454,21 @@ python detrackify_url.py \
 # Normal link
 python detrackify_url.py \
   --server http://localhost:9090 \
-  --salt your_secure_salt \
+  --salt "$GUARD_SALT" \
   --url https://trusted.example.com \
   --from admin@example.com
 
 # Domain mismatch
 python detrackify_url.py \
   --server http://localhost:9090 \
-  --salt your_secure_salt \
+  --salt "$GUARD_SALT" \
   --url https://suspicious.com \
   --from admin@example.com
 
 # Blocked URL
 python detrackify_url.py \
   --server http://localhost:9090 \
-  --salt your_secure_salt \
+  --salt "$GUARD_SALT" \
   --url https://malicious.com \
   --from spam@evil.com \
   --block blacklisted
@@ -495,7 +507,7 @@ docker build -f Dockerfile.lmtp -t detrackify-lmtp .
 docker run -d \
   --name detrackify-lmtp \
   -p 10024:10024 \
-  -v $(pwd)/examples/config_lmtp.yml:/app/config.yml:ro \
+  -v "$LMTP_CONFIG_FILE:/app/config.yml:ro" \
   -e LMTP_DOWNSTREAM=dovecot:24 \
   detrackify-lmtp
 ```
@@ -536,7 +548,7 @@ detrackify-lmtp:
   ports:
     - "10024:10024"
   volumes:
-    - ./examples/config_lmtp.yml:/app/config.yml:ro
+    - ${LMTP_CONFIG_FILE}:/app/config.yml:ro
   environment:
     - LMTP_DOWNSTREAM=dovecot:24
   restart: unless-stopped

@@ -10,7 +10,7 @@ echo "Starting Detrackify Guard Server in production mode..."
 if [ -z "$GUARD_SALT" ]; then
     echo "Error: GUARD_SALT environment variable is required"
     echo "Please set it before running this script:"
-    echo "export GUARD_SALT='your-secure-salt-here'"
+    echo "Use the same private secret as the mail processor."
     exit 1
 fi
 

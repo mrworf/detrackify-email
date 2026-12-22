@@ -32,6 +32,10 @@ The mounted YAML takes precedence over environment settings under WSGI.
 
 ## Enabling guarded links
 
+Guard refuses known example salts, including variants with different capitalization or surrounding spaces. Email and LMTP enforce this when guarded links are enabled. Generate a secret once with `openssl rand -hex 32` for a new installation. Store it privately and use the same value in Guard and every mail processor. Changing it invalidates previously issued links.
+
+Replace `common.salt` in private copies of the YAML examples. Shell examples assume you have exported the same secret as `GUARD_SALT`. For Compose, follow the [private configuration setup](DOCKER.md#using-docker-compose-recommended).
+
 Set the following options either on the command line or in your `detrackify_email.py` configuration file:
 
 ```yaml
@@ -63,7 +67,7 @@ For production deployments outside of Docker, use Gunicorn for better performanc
 
 ```bash
 # Set required environment variable
-export GUARD_SALT="your-secure-salt-here"
+# Load GUARD_SALT from your private configuration first
 
 # Start with default settings
 ./start_production.sh
@@ -78,7 +82,7 @@ gunicorn --config gunicorn.conf.py wsgi:app
 
 ```cmd
 # Set required environment variable
-set GUARD_SALT=your-secure-salt-here
+REM Load GUARD_SALT from your private configuration first
 
 # Start with default settings
 start_production.bat
@@ -108,7 +112,7 @@ The `gunicorn.conf.py` file provides production-optimized settings. You can cust
 #### Example Production Configuration
 
 ```bash
-export GUARD_SALT="your-secure-salt-here"
+# Load GUARD_SALT from your private configuration first
 export GUNICORN_WORKERS=8
 export GUNICORN_WORKER_CLASS="gevent"
 export GUNICORN_TIMEOUT=60
@@ -124,7 +128,7 @@ gunicorn --config gunicorn.conf.py wsgi:app
 Start the server with at least the salt option:
 
 ```bash
-python3 detrackify_guard.py --salt changeme123
+python3 detrackify_guard.py --salt "$GUARD_SALT"
 ```
 
 ### Using YAML Configuration File
@@ -242,7 +246,7 @@ The following warning types can be used with `--deny-on-warnings`:
 
 Command line (multiple warnings):
 ```bash
-python3 detrackify_guard.py --salt mysalt --deny-on-warnings ssl_certificate --deny-on-warnings connection_error
+python3 detrackify_guard.py --salt "$GUARD_SALT" --deny-on-warnings ssl_certificate --deny-on-warnings connection_error
 ```
 
 YAML configuration:
@@ -516,14 +520,14 @@ The `detrackify_url.py` tool allows you to generate test URLs for the guard serv
 # Basic test URL
 python detrackify_url.py \
   --server http://localhost:9090 \
-  --salt your_secure_salt \
+  --salt "$GUARD_SALT" \
   --url https://example.com \
   --from user@example.com
 
 # Test with recipient logging
 python detrackify_url.py \
   --server http://localhost:9090 \
-  --salt your_secure_salt \
+  --salt "$GUARD_SALT" \
   --url https://example.com \
   --from user@example.com \
   --to recipient@company.com
@@ -531,7 +535,7 @@ python detrackify_url.py \
 # Test blocked URLs
 python detrackify_url.py \
   --server http://localhost:9090 \
-  --salt your_secure_salt \
+  --salt "$GUARD_SALT" \
   --url https://malicious.com \
   --from spam@evil.com \
   --block blacklisted
@@ -539,7 +543,7 @@ python detrackify_url.py \
 # Test warning scenarios
 python detrackify_url.py \
   --server http://localhost:9090 \
-  --salt your_secure_salt \
+  --salt "$GUARD_SALT" \
   --url https://expired-ssl.com \
   --from user@example.com \
   --block warning_blocked:ssl_certificate
@@ -607,7 +611,7 @@ docker pull ghcr.io/mrworf/detrackify-guard:latest
 docker run -d \
   --name detrackify-guard \
   -p 9090:9090 \
-  -e GUARD_SALT=your_secure_salt_here \
+  -e GUARD_SALT \
   ghcr.io/mrworf/detrackify-guard:latest
 ```
 
@@ -635,7 +639,7 @@ The image includes:
 docker run -d \
   --name detrackify-guard \
   -p 9090:9090 \
-  -e GUARD_SALT=your_secure_salt_here \
+  -e GUARD_SALT \
   -e TIMEOUT=5 \
   -e RESOLVE=head \
   ghcr.io/mrworf/detrackify-guard:latest
@@ -650,7 +654,7 @@ docker run -d \
   -v $(pwd)/templates:/app/templates:ro \
   -v $(pwd)/resources:/app/resources:ro \
   -v $(pwd)/cache:/app/cache \
-  -e GUARD_SALT=your_secure_salt_here \
+  -e GUARD_SALT \
   -e TIMEOUT=5 \
   -e RESOLVE=get \
   -e RESOLVE_CACHE_FILE=/app/cache/resolve_cache.json \
@@ -688,7 +692,7 @@ docker-compose logs -f
 
 Edit the `docker-compose.yml` file to customize:
 
-- **Salt**: Change `GUARD_SALT=changeme123` to your secure salt
+- **Salt**: Set `common.salt` in the mounted YAML to your shared secret
 - **Port**: Modify the port mapping `"9090:9090"` if needed
 - **Volumes**: Uncomment or modify volume mounts for custom templates/resources
 - **Environment**: Add environment variables as needed
@@ -701,7 +705,7 @@ All configuration options are available as environment variables:
 
 | Variable | Description | Example |
 |----------|-------------|---------|
-| `GUARD_SALT` | Secret salt for link verification (required) | `GUARD_SALT=mysecret123` |
+| `GUARD_SALT` | Secret salt for link verification (required) | `GUARD_SALT=<shared secret>` |
 
 #### Optional Variables
 
@@ -732,7 +736,7 @@ STRIP_PARAM_PREFIX=utm_source,utm_medium,utm_campaign
 
 ```bash
 # Basic configuration
-GUARD_SALT=mysecret123
+GUARD_SALT=<shared secret>
 TIMEOUT=5
 RESOLVE=head
 

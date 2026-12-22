@@ -10,7 +10,7 @@ from typing import Optional, List
 import yaml
 from guard.utils import GuardUtils
 from common.utils import SharedUtils
-from common.config_loader import load_config_sections, warn_example_salt
+from common.config_loader import load_config_sections, validate_guard_salt
 
 
 @dataclass
@@ -207,10 +207,9 @@ class GuardConfig:
 
     def validate(self) -> None:
         """Validate configuration values."""
-        if not self.salt:
-            raise ValueError("Guard salt is required")
-        
-        warn_example_salt(self.salt)
+        validate_guard_salt(self.salt)
+        if len(self.salt.strip()) < 8:
+            logging.warning("Guard uses a short salt. Configure a private random secret.")
         if self.timeout < 0:
             raise ValueError("Timeout must be non-negative")
         

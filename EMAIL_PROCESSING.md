@@ -26,7 +26,7 @@ python detrackify_email.py \
   --input email.eml \
   --output cleaned.eml \
   --guardserver https://guard.example.com \
-  --guardsalt your_secure_salt \
+  --guardsalt "$GUARD_SALT" \
   --guardlink mismatch
 ```
 
@@ -38,7 +38,7 @@ python detrackify_email.py \
   --input - \
   --output - \
   --guardserver https://guard.example.com \
-  --guardsalt your_shared_salt \
+  --guardsalt "$GUARD_SALT" \
   --guardlink mismatch
 ```
 
@@ -367,7 +367,7 @@ python detrackify_lmtp.py \
   --listen 127.0.0.1:10024 \
   --downstream /var/run/dovecot/lmtp \
   --guardserver https://guard.example.com \
-  --guardsalt your_salt \
+  --guardsalt "$GUARD_SALT" \
   --guardlink mismatch
 
 # With a Unix socket listener
@@ -420,10 +420,10 @@ See [DOCKER.md](DOCKER.md) for complete Docker deployment instructions.
 
 ### Postfix Pipe Integration (Alternative)
 
-Add to `/etc/postfix/master.cf`:
+Configure guarded links and the shared secret in a private `/etc/detrackify/email.yml` readable by the detrackify user. Add to `/etc/postfix/master.cf`:
 ```
 detrackify unix - n n - - pipe
-  flags=Rq user=detrackify argv=/usr/local/bin/detrackify_email.py --guardserver https://guard.example.com --guardsalt your_salt --guardlink mismatch
+  flags=Rq user=detrackify argv=/usr/local/bin/detrackify_email.py --config /etc/detrackify/email.yml
 ```
 > NOTE! This is untested, author uses exim.
 

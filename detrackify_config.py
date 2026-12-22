@@ -10,7 +10,7 @@ import argparse
 import logging
 import sys
 
-from common.config_loader import load_config_sections
+from common.config_loader import load_config_sections, validate_guard_salt
 
 
 def validate_config(path: str) -> int:
@@ -18,7 +18,9 @@ def validate_config(path: str) -> int:
     try:
         # load_config_sections logs warnings for issues
         common, email, guard = load_config_sections(path)
-        # Basic success message
+        mode = (email.get('guard') or {}).get('link', 'off')
+        if guard or mode != 'off':
+            validate_guard_salt(common.get('salt'))
         logging.info("Validation OK")
         return 0
     except Exception as e:

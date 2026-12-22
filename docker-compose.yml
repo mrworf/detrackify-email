@@ -46,7 +46,7 @@ services:
       # - STRIP_PARAM_PREFIX_3=utm_campaign
     volumes:
       # Mount unified configuration file (preferred). Entry point will auto-detect /app/config.yml.
-      - ./examples/config_guard_server.yml:/app/config.yml:ro
+      - ${GUARD_CONFIG_FILE:-./examples/config_guard_server.yml}:/app/config.yml:ro
       # Optional: Mount custom templates
       - ./templates:/app/templates:ro
       # Optional: Mount custom resources
@@ -84,7 +84,7 @@ services:
       # - GUARD_LINK=mismatch
     volumes:
       # Mount configuration file (preferred). Entry point auto-detects /app/config.yml.
-      - ./examples/config_lmtp.yml:/app/config.yml:ro
+      - ${LMTP_CONFIG_FILE:-./examples/config_lmtp.yml}:/app/config.yml:ro
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "python", "-c", "import socket; s=socket.socket(); s.settimeout(3); s.connect(('127.0.0.1', 10024)); s.close()"]
