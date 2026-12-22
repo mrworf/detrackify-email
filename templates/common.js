@@ -570,6 +570,10 @@ function handleNonResolveMode(opts, warningDefinitions) {
   populateTechnicalDetails(null, opts, window.templateData || {});
 }
 
+function safeToContinue(data, blockReason) {
+  return Boolean(data.domains_match && !blockReason && !data.block && !data.warning);
+}
+
 function handleResolveMode(opts, warningDefinitions) {
   // Get template data and block reason early
   const templateData = window.templateData || {};
@@ -616,7 +620,8 @@ function handleResolveMode(opts, warningDefinitions) {
     }
 
     // Check for auto redirect before minimum display time
-    if (opts.auto_redirect && data.domains_match && !blockReason && !data.block && !data.warning) {
+    const isSafeLink = safeToContinue(data, blockReason);
+    if (opts.auto_redirect && isSafeLink) {
       var startField = document.querySelector('input[name="ts"]');
       if (startField && opts.timeout_ms) {
         var startVal = parseFloat(startField.value) || Date.now() / 1000;
@@ -627,13 +632,9 @@ function handleResolveMode(opts, warningDefinitions) {
       return;
     }
     
-    // Check if this is a safe link (domains match, no block, no blocking warning)
-    // Safe links should be shown immediately without delay
-    var hasBlockingWarning = data.warning && opts.deny_on_warnings && 
-                             opts.deny_on_warnings.includes(parseWarningType(data.warning));
-    var isSafeLink = data.domains_match && !data.block && !hasBlockingWarning && 
-                     (!blockReason || typeof blockReason !== 'string' || blockReason.trim().length === 0);
-    
+    const hasBlockingWarning = data.warning && opts.deny_on_warnings &&
+      opts.deny_on_warnings.includes(parseWarningType(data.warning));
+
     // Calculate remaining time to meet minimum display requirement (only for non-safe links)
     var elapsed = Date.now() - resolveStartTime;
     var remainingTime = isSafeLink ? 0 : Math.max(0, minDisplayTime - elapsed);
@@ -662,7 +663,7 @@ function handleResolveMode(opts, warningDefinitions) {
         phishingDomains.unverified = failed;
         showState('phishing-state', phishingDomains);
         setupButton(false, s);
-      } else if (data.domains_match && !failed) {
+      } else if (isSafeLink) {
         // Use backend's domain match result - safe link, enable immediately
         showState('safe-state', { safeDomain: resolvedDomain || senderDomain });
         setupButtonImmediate(true, s);
@@ -675,6 +676,18 @@ function handleResolveMode(opts, warningDefinitions) {
         setupButton(false, s);
       }
       
+      // A matching hostname alone does not clear a certificate or other warning.
+      if (data.warning) {
+        const warning = warningDefinitions[parseWarningType(data.warning)];
+        const summary = document.querySelector('.mobile-summary');
+        if (summary && data.domains_match) summary.querySelector('.mismatch').hidden = true;
+        if (warning) {
+          const notice = document.createElement('p');
+          notice.textContent = warning.header;
+          document.getElementById('continueForm').before(notice);
+        }
+      }
+
       // Populate technical details
       populateTechnicalDetails(data, opts, window.templateData || {}, warningDefinitions);
     }, remainingTime);

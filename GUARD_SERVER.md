@@ -262,6 +262,10 @@ minor errors may exist.
 When URL resolution is enabled, the guard server can encounter various issues while trying to verify the final destination of links. The system provides user-friendly warnings for different types of problems:
 
 ### SSL Certificate Issues
+
+Any resolution warning prevents automatic continuation and the green verdict,
+even if the domains match. For mandatory certificate blocking, include
+`ssl_certificate` in the denied warnings.
 - **Trigger**: Invalid, expired, or unverifiable SSL certificates
 - **Warning**: "⚠️ Security Certificate Warning"
 - **User Action**: Proceed with caution, consider contacting website owner
