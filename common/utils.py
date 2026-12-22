@@ -112,7 +112,6 @@ class SharedUtils:
         
         # Check if they share the same parent domain (e.g., both are subdomains of the same domain)
         if SharedUtils.share_parent_domain(domain1, domain2):
-            logging.debug(f'Domain parent match: {domain1} and {domain2} share same parent domain')
             return True
         
         # Check configured aliases if provided
@@ -133,7 +132,6 @@ class SharedUtils:
                                    any(SharedUtils.is_subdomain(domain2, d) for d in alias_group))
                 
                 if domain1_in_group and domain2_in_group:
-                    logging.debug(f'Domain alias match: {domain1} and {domain2} in {owner} -> {alias_list}')
                     return True
         
         return False
@@ -382,7 +380,6 @@ class SharedUtils:
     @staticmethod
     def test_url_against_patterns(url: str, patterns: list, context: str = "patterns") -> Optional[str]:
         """Test URL against a list of regex patterns."""
-        logging.debug(f"Testing {url} against {len(patterns)} patterns in {context}")
         for i, pattern in enumerate(patterns):
             try:
                 # Fix double-escaped patterns from YAML loading

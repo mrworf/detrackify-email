@@ -197,7 +197,7 @@ class GuardServer:
                     sender = info.get('domain', '')
                 
                 block_reason = info.get('block', '')
-                logging.debug(f'opts_js: from_email = "{from_email}", sender_domain = "{sender}", block_reason = "{block_reason}" (type: {type(block_reason)})')
+
             except Exception:  # pylint: disable=broad-except
                 valid = False
         opts = {
@@ -211,7 +211,7 @@ class GuardServer:
             'resolution_required': self.resolution_required,
             'auto_redirect': self.auto_redirect,
         }
-        logging.debug(f'opts_js: sending opts = {opts}')
+
         resp = make_response(render_template('opts.js', opts=opts))
         resp.headers['Content-Type'] = 'application/javascript'
         resp.headers['Cache-Control'] = 'no-store'
@@ -265,7 +265,7 @@ class GuardServer:
         else:
             target_url = info.get('url', '')
             if not SharedUtils.is_safe_url(target_url):
-                logging.warning("Unsafe URL in payload: %s", target_url)
+                logging.warning("Unsafe URL in payload")
                 abort(400)
             target = SharedUtils.strip_query_parameters(target_url, self.strip_prefixes)
             url = target
@@ -295,9 +295,9 @@ class GuardServer:
                 session.cookies.clear()
                 session.close()
                 
-            except requests.exceptions.SSLError as ssl_exc:
+            except requests.exceptions.SSLError:
                 # SSL certificate verification failed - log warning but try to get final destination
-                logging.warning('SSL certificate verification failed for %s: %s', target, str(ssl_exc))
+                logging.warning('SSL certificate verification failed')
                 try:
                     # Try to follow redirects manually to get the final destination
                     # This bypasses SSL verification but still gets the final URL
@@ -324,44 +324,44 @@ class GuardServer:
                     session.cookies.clear()
                     session.close()
                     resolution_warning = 'ssl_certificate:This website has security certificate issues'
-                except Exception as fallback_exc:
+                except Exception:
                     # If even the fallback fails, use the original URL
-                    logging.warning('Fallback resolution also failed for %s: %s', target, str(fallback_exc))
+                    logging.warning('Fallback resolution also failed')
                     url = target
                     title = ''
                     resolution_warning = 'ssl_certificate:This website has security certificate issues and could not be reached'
                 
-            except requests.exceptions.ConnectionError as conn_exc:
+            except requests.exceptions.ConnectionError:
                 # Connection errors (DNS, network, etc.) - log warning but continue
-                logging.warning('Connection error resolving %s: %s', target, str(conn_exc))
+                logging.warning('Connection error')
                 url = target
                 title = ''
                 resolution_warning = 'connection_error:Connection error'
                 
-            except requests.exceptions.Timeout as timeout_exc:
+            except requests.exceptions.Timeout:
                 # Timeout errors - log warning but continue
-                logging.warning('Timeout resolving %s: %s', target, str(timeout_exc))
+                logging.warning('Timeout')
                 url = target
                 title = ''
                 resolution_warning = 'connection_timeout:Connection timeout'
                 
-            except requests.exceptions.TooManyRedirects as redirect_exc:
+            except requests.exceptions.TooManyRedirects:
                 # Too many redirects - log warning but continue
-                logging.warning('Too many redirects for %s: %s', target, str(redirect_exc))
+                logging.warning('Too many redirects')
                 url = target
                 title = ''
                 resolution_warning = 'too_many_redirects:Too many redirects'
                 
-            except requests.exceptions.RequestException as req_exc:
+            except requests.exceptions.RequestException:
                 # Other request-related errors - log warning but continue
-                logging.warning('Request error resolving %s: %s', target, str(req_exc))
+                logging.warning('Request error')
                 url = target
                 title = ''
                 resolution_warning = 'request_error:Request error'
                 
             except Exception as exc:  # pylint: disable=broad-except
                 # Unexpected errors - log error but continue with original URL
-                logging.exception('Unexpected error resolving %s', target)
+                logging.error('Unexpected resolution error')
                 url = target
                 title = ''
                 resolution_warning = 'unexpected_error:Unexpected error'
@@ -393,7 +393,7 @@ class GuardServer:
         domains_match = False
         if url_domain and sender_domain:
             domains_match = self.domain_aliases.are_aliases(url_domain, sender_domain)
-            logging.debug(f'Domain match check: {url_domain} vs {sender_domain} = {domains_match}')
+
         
         url = SharedUtils.strip_query_parameters(url, self.strip_prefixes)
         if not SharedUtils.is_safe_url(url) or self.blocklist.is_url_blacklisted(url):
@@ -453,7 +453,7 @@ class GuardServer:
         # Use the centralized guard link verification
         info = SharedUtils.verify_guard_link(f"/guard/{sha}/{data}", self.salt)
         if not info:
-            logging.warning("Invalid guard link: %s", sha)
+            logging.warning("Invalid guard link")
             abort(404)
 
         policy_block = self.original_block(info)
@@ -583,7 +583,9 @@ def main():
         server.app.config['DEBUG'] = True
         server.app.config['TEMPLATES_AUTO_RELOAD'] = True
     if config.privacy:
-        logging.info('Privacy Mode Enabled; no logging of email address, link, domain, or recipient will happen')
+        logging.getLogger('werkzeug').setLevel(logging.ERROR)
+        logging.getLogger('urllib3').setLevel(logging.WARNING)
+        logging.info('Guard click logging disabled')
     if config.resolve:
         atexit.register(server.cache.close)
     server.app.run(host=config.listen_ip, port=config.listen_port)

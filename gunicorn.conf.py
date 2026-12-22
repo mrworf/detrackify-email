@@ -25,7 +25,7 @@ accesslog = os.getenv('GUNICORN_ACCESS_LOG', '-')  # '-' means stdout
 errorlog = os.getenv('GUNICORN_ERROR_LOG', '-')    # '-' means stderr
 loglevel = os.getenv('GUNICORN_LOG_LEVEL', 'info')
 access_log_format = os.getenv('GUNICORN_ACCESS_LOG_FORMAT', 
-                             '%(h)s %(l)s %(u)s %(t)s "%(r)s" %(s)s %(b)s "%(f)s" "%(a)s"')
+                             '%(t)s %(m)s %(s)s %(b)s %(D)s')
 
 # Process naming
 proc_name = os.getenv('GUNICORN_PROC_NAME', 'detrackify-guard')

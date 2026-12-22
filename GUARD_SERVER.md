@@ -21,7 +21,14 @@ It also means better protection from phishing attempts that are hiding behind UR
 
 ### Privacy
 
-Nothing is stored on the server. Normally each redirect is logged along with how long the user waited before continuing. When `--privacy` is enabled these informational messages are suppressed, but warnings and errors are still logged.
+Guard logs redirect details by default. Enable `--privacy` to suppress those
+events. Resolution errors omit destination values. The supplied Gunicorn and
+nginx access log formats omit paths and referrers. Review external proxy,
+debug and error logs separately. Avoid debug logging in production.
+
+Privacy mode does not disable resolution caching. An optional cache file
+contains URLs and page titles. Restrict access to it and its backups.
+The mounted YAML takes precedence over environment settings under WSGI.
 
 ## Enabling guarded links
 
