@@ -2,20 +2,8 @@ FROM python:3.11-slim
 
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y \
-    gcc \
-    && rm -rf /var/lib/apt/lists/*
-
-COPY requirements.txt .
-
-# Install Python dependencies (excluding development and guard-only tools)
-RUN echo "pytest!=*" > constraints.txt && \
-    echo "pylint!=*" >> constraints.txt && \
-    echo "Flask!=*" >> constraints.txt && \
-    echo "gunicorn!=*" >> constraints.txt && \
-    echo "rjsmin!=*" >> constraints.txt && \
-    pip install --no-cache-dir -r requirements.txt --constraint constraints.txt && \
-    rm constraints.txt
+COPY requirements/shared.txt requirements/lmtp.txt ./requirements/
+RUN pip install --no-cache-dir -r requirements/lmtp.txt
 
 COPY detrackify_lmtp.py .
 COPY detrackify_email/ ./detrackify_email/

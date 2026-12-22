@@ -3,21 +3,9 @@ FROM python:3.11-slim
 # Set working directory
 WORKDIR /app
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    gcc \
-    && rm -rf /var/lib/apt/lists/*
+COPY requirements/shared.txt requirements/guard.txt ./requirements/
+RUN pip install --no-cache-dir -r requirements/guard.txt
 
-# Copy requirements first for better caching
-COPY requirements.txt .
-
-# Install Python dependencies (excluding development tools)
-RUN echo "pytest!=*" > constraints.txt && \
-    echo "pylint!=*" >> constraints.txt && \
-    pip install --no-cache-dir -r requirements.txt --constraint constraints.txt && \
-    rm constraints.txt
-
-# Copy application files
 COPY detrackify_guard.py .
 COPY wsgi.py .
 COPY gunicorn.conf.py .
@@ -29,7 +17,7 @@ COPY resources/ ./resources/
 COPY minify_js.py .
 
 # Minify JavaScript files during build and remove rjsmin
-RUN python minify_js.py && pip uninstall -y rjsmin
+RUN pip install --no-cache-dir rjsmin && python minify_js.py && pip uninstall -y rjsmin
 
 # Create non-root user for security
 RUN useradd --create-home --shell /bin/bash detrackify && \

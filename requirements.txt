@@ -1,10 +1,5 @@
-beautifulsoup4
-Pillow
-PyYAML
-requests
+-r requirements/guard.txt
+-r requirements/lmtp.txt
 pytest
 pylint
-Flask
-gunicorn
 rjsmin
-aiosmtpd

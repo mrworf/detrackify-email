@@ -46,7 +46,7 @@ docker run -d \
 
 The Docker build automatically excludes development tools during the build process:
 
-- Uses the standard `requirements.txt` file
+- Installs service-specific runtime dependencies from `requirements/` and keeps test tools out of the images
 - Automatically excludes `pytest` and `pylint` using pip constraints
 
 
