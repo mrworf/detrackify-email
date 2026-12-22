@@ -272,7 +272,12 @@ When URL resolution is enabled, the guard server can encounter various issues wh
 
 Any resolution warning prevents automatic continuation and the green verdict,
 even if the domains match. For mandatory certificate blocking, include
-`ssl_certificate` in the denied warnings.
+`ssl_certificate` in the denied warnings. In this mode Guard stops at the first
+certificate failure. Advisory mode retains the unverified retry for compatibility.
+
+For GET mode, set `DETRACKIFY_MAX_RESPONSE_BYTES` to cap the decoded final
+page body. An oversized page produces a request error. HEAD requests do not
+read a page body. A zero countdown uses a five-second network timeout.
 - **Trigger**: Invalid, expired, or unverifiable SSL certificates
 - **Warning**: "⚠️ Security Certificate Warning"
 - **User Action**: Proceed with caution, consider contacting website owner

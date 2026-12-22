@@ -43,6 +43,7 @@ from guard.resolve_cache import ResolveCache
 from guard.blacklist import Blacklist
 from guard.utils import GuardUtils
 from common.utils import SharedUtils
+from common.http_limits import read_body, response_limit
 from common.alias import DomainAliases
 
 
@@ -59,6 +60,7 @@ class GuardServer:
         self.resource_dir = config.resource_dir
         self.privacy = config.privacy
         self.resolve_enabled = config.resolve is not None
+        self.response_limit = response_limit()
         self.resolve_get = config.resolve == 'get'
         self.strip_prefixes = list(config.strip_param_prefixes)
         self.user_agent = config.user_agent
@@ -234,6 +236,37 @@ class GuardServer:
             return 'blacklisted'
         return None
 
+    def _fetch_destination(self, target, *, verify=True):
+        """Isolate cookies and release connections even on timeouts or parse errors."""
+        session = requests.Session()
+        try:
+            session.headers.update({'User-Agent': self.user_agent})
+            session.cookies.clear()
+            session.verify = verify
+            timeout = self.timeout or 5
+            if not self.resolve_get:
+                response = session.head(target, allow_redirects=True, timeout=timeout)
+            else:
+                response = session.get(target, allow_redirects=True, timeout=timeout, stream=True)
+            try:
+                url = SharedUtils.strip_query_parameters(response.url, self.strip_prefixes)
+                title = ''
+                if self.resolve_get:
+                    html = (read_body(response, self.response_limit)
+                            if self.response_limit else response.text)
+                    try:
+                        page = BeautifulSoup(html, 'html.parser')
+                        if page.title and page.title.string:
+                            title = page.title.string.strip()
+                    except (TypeError, ValueError):
+                        pass
+                return url, title
+            finally:
+                response.close()
+        finally:
+            session.cookies.clear()
+            session.close()
+
     def resolve_link(self):
         """Return the final destination of a guarded link."""
         if not self.resolve_enabled:
@@ -273,66 +306,18 @@ class GuardServer:
             url = target
             title = ''
             try:
-                # Create a new session for each request to ensure no cookies are persisted
-                session = requests.Session()
-                session.headers.update({'User-Agent': self.user_agent})
-                
-                # Disable cookie persistence
-                session.cookies.clear()
-                
-                if self.resolve_get:
-                    resp = session.get(target, allow_redirects=True, timeout=self.timeout)
-                    url = SharedUtils.strip_query_parameters(resp.url, self.strip_prefixes)
-                    try:
-                        soup = BeautifulSoup(resp.text, 'html.parser')
-                        if soup.title and soup.title.string:
-                            title = soup.title.string.strip()
-                    except Exception:  # pylint: disable=broad-except
-                        pass
-                else:
-                    resp = session.head(target, allow_redirects=True, timeout=self.timeout)
-                    url = SharedUtils.strip_query_parameters(resp.url, self.strip_prefixes)
-                    
-                # Clear any cookies that might have been set during the request
-                session.cookies.clear()
-                session.close()
-                
+                url, title = self._fetch_destination(target)
             except requests.exceptions.SSLError:
-                # SSL certificate verification failed - log warning but try to get final destination
                 logging.warning('SSL certificate verification failed')
-                try:
-                    # Try to follow redirects manually to get the final destination
-                    # This bypasses SSL verification but still gets the final URL
-                    session = requests.Session()
-                    session.headers.update({'User-Agent': self.user_agent})
-                    session.cookies.clear()
-                    
-                    # Disable SSL verification for this request only
-                    session.verify = False
-                    
-                    if self.resolve_get:
-                        resp = session.get(target, allow_redirects=True, timeout=self.timeout)
-                        url = SharedUtils.strip_query_parameters(resp.url, self.strip_prefixes)
-                        try:
-                            soup = BeautifulSoup(resp.text, 'html.parser')
-                            if soup.title and soup.title.string:
-                                title = soup.title.string.strip()
-                        except Exception:  # pylint: disable=broad-except
-                            pass
-                    else:
-                        resp = session.head(target, allow_redirects=True, timeout=self.timeout)
-                        url = SharedUtils.strip_query_parameters(resp.url, self.strip_prefixes)
-                    
-                    session.cookies.clear()
-                    session.close()
-                    resolution_warning = 'ssl_certificate:This website has security certificate issues'
-                except Exception:
-                    # If even the fallback fails, use the original URL
-                    logging.warning('Fallback resolution also failed')
-                    url = target
-                    title = ''
-                    resolution_warning = 'ssl_certificate:This website has security certificate issues and could not be reached'
-                
+                resolution_warning = 'ssl_certificate:This website has security certificate issues'
+                # Preserve advisory resolution unless certificate policy requires denial.
+                if 'ssl_certificate' not in self.deny_on_warnings:
+                    try:
+                        url, title = self._fetch_destination(target, verify=False)
+                    except Exception:
+                        logging.warning('Fallback resolution also failed')
+                        resolution_warning += ' and could not be reached'
+
             except requests.exceptions.ConnectionError:
                 # Connection errors (DNS, network, etc.) - log warning but continue
                 logging.warning('Connection error')
@@ -361,7 +346,7 @@ class GuardServer:
                 title = ''
                 resolution_warning = 'request_error:Request error'
                 
-            except Exception as exc:  # pylint: disable=broad-except
+            except Exception:  # pylint: disable=broad-except
                 # Unexpected errors - log error but continue with original URL
                 logging.error('Unexpected resolution error')
                 url = target

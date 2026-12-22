@@ -9,6 +9,7 @@ from typing import Optional, Dict, Any, List, Tuple
 from PIL import Image
 from io import BytesIO
 from common.utils import SharedUtils
+from common.http_limits import read_body, response_limit
 
 from .configuration import Configuration
 
@@ -19,6 +20,7 @@ class Detector:
     def __init__(self, config: Configuration):
         """Initialize detector with configuration."""
         self.config = config
+        self.response_limit = response_limit()
     
     def strip_tracking_parameters(self, url: str) -> Optional[str]:
         """Strip tracking parameters from URL."""
@@ -70,6 +72,7 @@ class Detector:
             'url': url
         }
         
+        req = None
         try:
             req = requests.get(
                 url, 
@@ -94,8 +97,8 @@ class Detector:
                 # So far so good, check mimetype
                 if 'image' in req.headers['Content-Type']:
                     # Read image so we can determine dimensions
-                    image = Image.open(BytesIO(req.content))
-                    result['width'], result['height'] = image.size
+                    with Image.open(BytesIO(read_body(req, self.response_limit))) as image:
+                        result['width'], result['height'] = image.size
                     logging.debug(f'URL {url} is an image: {result["width"]}x{result["height"]}')
                 else:
                     logging.debug(f'URL {url} does not return an image')
@@ -117,7 +120,10 @@ class Detector:
             # All else...
             logging.error(f'Error testing {url}: {e}')
             logging.exception(f"Exception: {e}")
-        
+        finally:
+            if req is not None:
+                req.close()
+
         return result
     
     def is_tracking_image(self, img_tag) -> List[str]:

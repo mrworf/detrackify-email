@@ -57,3 +57,14 @@ def test_selected_destination_rechecked(guard):
         with patch.object(guard.blocklist, 'is_url_blacklisted', return_value=True):
             denied = client.post('/guard/go', data=form)
         assert denied.status_code == 403 and 'Location' not in denied.headers
+
+
+def test_denied_certificate_never_retries_unverified(guard):
+    import requests
+
+    with patch('detrackify_guard.requests.Session') as sessions:
+        sessions.return_value.head.side_effect = requests.exceptions.SSLError()
+        result = guard.app.test_client().post('/guard/resolve', json=link(guard)).get_json()
+    assert result['block'] == 'warning_blocked:ssl_certificate'
+    sessions.assert_called_once()
+    sessions.return_value.close.assert_called_once()
