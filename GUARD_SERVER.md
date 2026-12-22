@@ -440,7 +440,11 @@ Options for the countdown and resolution are served through `/guard/opts.js`
 so `/guard/common.js` can be cached efficiently.
 If the resolution fails the `/resolve` endpoint returns an error message along
 with an HTTP status code. In that case the browser falls back to the original
-URL once the timer expires.
+URL once the timer expires only in advisory mode. With resolution enabled and
+a URL blocklist or denied warning types configured, Guard requires a resolution
+decision before redirecting. Failed resolution requests cannot fall back to a
+direct redirect. A blocked decision issues no continuation credentials.
+The countdown is a browser prompt, not a server-enforced waiting period.
 The cache key is `SHA256(data + SHA256(data))` where `data` is the base64-encoded link payload.
 Entries older than the configured number of days are pruned every 24 hours and
 the cache never grows beyond the specified maximum size.

@@ -208,6 +208,7 @@ class GuardServer:
             'sender_domain': sender if valid else '',
             'block_reason': block_reason,
             'deny_on_warnings': self.deny_on_warnings,
+            'resolution_required': self.resolution_required,
             'auto_redirect': self.auto_redirect,
         }
         logging.debug(f'opts_js: sending opts = {opts}')
@@ -215,6 +216,21 @@ class GuardServer:
         resp.headers['Content-Type'] = 'application/javascript'
         resp.headers['Cache-Control'] = 'no-store'
         return resp
+
+    @property
+    def resolution_required(self):
+        return self.resolve_enabled and bool(self.deny_on_warnings or self.blocklist.get_url_entries())
+
+    def original_block(self, info):
+        """Return administrative decisions only. Phishing is an advisory warning."""
+        reason = info.get('block', '')
+        if reason and reason != 'phishy':
+            return reason
+        url = info.get('url', '')
+        cleaned = SharedUtils.strip_query_parameters(url, self.strip_prefixes)
+        if self.blocklist.is_url_blacklisted(url) or self.blocklist.is_url_blacklisted(cleaned):
+            return 'blacklisted'
+        return None
 
     def resolve_link(self):
         """Return the final destination of a guarded link."""
@@ -238,15 +254,14 @@ class GuardServer:
         if not info:
             abort(400)
             
+        initial_block = self.original_block(info)
+        if initial_block:
+            return jsonify(block=initial_block, url=info.get('url', ''), domains_match=False)
+
         if entry:
             url = entry['url']
             title = entry.get('title', '')
             resolution_warning = entry.get('warning')  # Retrieve warning from cache
-            # Check if the cached warning should be blocked
-            if resolution_warning and self.deny_on_warnings:
-                warning_type = resolution_warning.split(':', 1)[0] if ':' in resolution_warning else resolution_warning
-                if warning_type in self.deny_on_warnings:
-                    block_reason = f'warning_blocked:{warning_type}'
         else:
             target_url = info.get('url', '')
             if not SharedUtils.is_safe_url(target_url):
@@ -350,8 +365,7 @@ class GuardServer:
                 url = target
                 title = ''
                 resolution_warning = 'unexpected_error:Unexpected error'
-            if self.cache:
-                self.cache.set(key, url, title, resolution_warning)
+
         # Check if the resolved URL is blacklisted
         block_reason = None
         if self.blocklist.is_url_blacklisted(url):
@@ -381,7 +395,9 @@ class GuardServer:
             domains_match = self.domain_aliases.are_aliases(url_domain, sender_domain)
             logging.debug(f'Domain match check: {url_domain} vs {sender_domain} = {domains_match}')
         
-        result_sha = SharedUtils.generate_hash(url, self.salt)
+        url = SharedUtils.strip_query_parameters(url, self.strip_prefixes)
+        if not SharedUtils.is_safe_url(url) or self.blocklist.is_url_blacklisted(url):
+            block_reason = 'blacklisted'
         original_normalized = SharedUtils.strip_query_parameters(
             info.get('url', ''), self.strip_prefixes
         )
@@ -389,11 +405,12 @@ class GuardServer:
         original_normalized_for_comparison = SharedUtils.normalize_url_for_comparison(original_normalized)
         response_data = {
             'url': url,
-            'hash': result_sha,
             'title': title,
             'domains_match': domains_match
         }
-        if original_normalized and original_normalized_for_comparison != url_normalized:
+        if not block_reason:
+            response_data['hash'] = SharedUtils.generate_hash(url, self.salt)
+        if not block_reason and original_normalized and original_normalized_for_comparison != url_normalized:
             response_data['original_url'] = original_normalized
             response_data['original_hash'] = SharedUtils.generate_hash(
                 original_normalized, self.salt
@@ -420,6 +437,8 @@ class GuardServer:
             start = 0.0
         if not url or SharedUtils.generate_hash(url, self.salt) != sha:
             abort(404)
+        if not SharedUtils.is_safe_url(url) or self.blocklist.is_url_blacklisted(url):
+            abort(403)
         elapsed = time.time() - start
         if not self.privacy:
             if elapsed < self.timeout:
@@ -437,7 +456,12 @@ class GuardServer:
             logging.warning("Invalid guard link: %s", sha)
             abort(404)
 
+        policy_block = self.original_block(info)
         if request.method == 'POST':
+            if policy_block or self.resolution_required:
+                abort(403)
+            if not SharedUtils.is_safe_url(info.get('url', '')):
+                abort(403)
             try:
                 start = float(request.form.get('ts', '0'))
             except ValueError:
@@ -474,13 +498,8 @@ class GuardServer:
         if not valid:
             abort(404)
 
-        # Check for block reason in the original payload
-        block_reason = info.get('block', '')
-        
-        # Also check if the URL itself is blacklisted
-        if self.blocklist.is_url_blacklisted(url):
-            block_reason = 'blacklisted'
-        
+        block_reason = policy_block or info.get('block', '')
+
         # Extract domain from the 'from' email address for backward compatibility
         from_email = info.get('from', '')
         sender_domain = ''

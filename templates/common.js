@@ -689,6 +689,11 @@ function handleResolveMode(opts, warningDefinitions) {
       var senderDomain = opts.sender_domain;
       var urlDomain = extractDomainFromUrl(opts.url);
       
+      if (opts.resolution_required || (opts.deny_on_warnings && opts.deny_on_warnings.length)) {
+        showState('blocked-state');
+        populateTechnicalDetails(null, opts, templateData, warningDefinitions);
+        return;
+      }
       // The original signed guard route accepts POST without a resolution hash.
       document.getElementById('continueForm').removeAttribute('action');
       if (blockReason === 'phishy') {

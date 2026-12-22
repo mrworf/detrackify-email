@@ -1,0 +1,59 @@
+"""Server-side Guard policy, independent of browser state."""
+import base64
+import json
+from unittest.mock import patch
+
+import pytest
+
+from common.utils import SharedUtils
+from detrackify_guard import GuardServer
+from guard.config import GuardConfig
+
+
+@pytest.fixture
+def guard():
+    server = GuardServer(GuardConfig(salt='fixture-secret', resolve='head',
+                                     deny_on_warnings=['ssl_certificate']))
+    yield server
+    server.cache.close()
+
+
+def link(server, **values):
+    payload = dict(url='https://original.example/', **values)
+    data = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode()
+    return dict(data=data, sha=SharedUtils.generate_hash(data, server.salt))
+
+
+def test_admin_block_precedes_resolution(guard):
+    client = guard.app.test_client()
+    payload = link(guard, block='blacklisted')
+    with patch('detrackify_guard.requests.Session') as session:
+        result = client.post('/guard/resolve', json=payload).get_json()
+        session.assert_not_called()
+    assert result['block'] == 'blacklisted' and 'hash' not in result
+    guard.deny_on_warnings = []
+    response = client.post('/guard/{sha}/{data}'.format(**payload))
+    assert response.status_code == 403 and 'Location' not in response.headers
+
+
+def test_mandatory_resolution_and_cached_denial(guard):
+    client = guard.app.test_client()
+    payload = link(guard)
+    assert client.post('/guard/{sha}/{data}'.format(**payload)).status_code == 403
+    entry = dict(url='https://final.example/', warning='ssl_certificate:invalid')
+    with patch.object(guard.cache, 'get', return_value=entry):
+        result = client.post('/guard/resolve', json=payload).get_json()
+    assert result['block'] == 'warning_blocked:ssl_certificate'
+    assert not {'hash', 'original_hash'} & result.keys()
+
+
+def test_selected_destination_rechecked(guard):
+    client = guard.app.test_client()
+    with patch.object(guard.cache, 'get', return_value=dict(url='https://final.example/')):
+        result = client.post('/guard/resolve', json=link(guard, block='phishy')).get_json()
+    for prefix in ('', 'original_'):
+        form = dict(url=result[prefix + 'url'], sha=result[prefix + 'hash'])
+        assert client.post('/guard/go', data=form).status_code == 302
+        with patch.object(guard.blocklist, 'is_url_blacklisted', return_value=True):
+            denied = client.post('/guard/go', data=form)
+        assert denied.status_code == 403 and 'Location' not in denied.headers

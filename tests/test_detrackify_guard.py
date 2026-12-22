@@ -151,7 +151,8 @@ class TestGuardServer(unittest.TestCase):
                 self.assertFalse(context['auto_redirect'])
 
     def test_guard_method_post_request(self):
-        """Test guard method with POST request."""
+        """Direct continuation is available without mandatory resolution policy."""
+        self.server.resolve_enabled = False
         sha, data, payload = self._create_test_payload()
         
         with self.server.app.test_client() as client:
