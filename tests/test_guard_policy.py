@@ -60,6 +60,7 @@ def test_selected_destination_rechecked(guard, public_dns):
 
 
 def test_denied_certificate_never_retries_unverified(guard):
+    guard.cfg.tls_mode = "lenient"
     import requests
 
     with patch('detrackify_guard.requests.Session') as sessions:
@@ -90,3 +91,75 @@ def test_cached_destination_is_rechecked(guard):
             patch('socket.getaddrinfo', return_value=[(2, 1, 6, '', ('1.1.1.1', 443))]):
         result = client.post('/guard/resolve', json=link(guard)).get_json()
     assert result == {'block': 'invalid_address', 'domains_match': False}
+
+
+@pytest.mark.parametrize('mode', ['strict', 'lenient'])
+@pytest.mark.parametrize('method', ['head', 'get'])
+def test_certificate_preview_is_never_a_redirect_or_cached(guard, mode, method):
+    import requests
+    from unittest.mock import Mock
+
+    guard.cfg.tls_mode = mode
+    guard.resolve_get = method == 'get'
+    guard.deny_on_warnings = []
+    first, preview = Mock(), Mock()
+    getattr(first, method).side_effect = requests.exceptions.SSLError()
+    getattr(preview, method).return_value.url = 'https://preview.example/page'
+    with patch('detrackify_guard.requests.Session', side_effect=[first, preview]) as sessions:
+        result = guard.app.test_client().post('/guard/resolve', json=link(guard)).get_json()
+    assert first.verify
+    assert result['warning'].startswith('ssl_certificate:')
+    assert result['url'] == 'https://original.example/'
+    assert result['hash'] == SharedUtils.generate_hash(result['url'], guard.salt)
+    assert 'original_hash' not in result and not result['title']
+    assert not guard.cache.data
+    if mode == 'strict':
+        assert sessions.call_count == 1
+        assert 'unverified_url' not in result
+    else:
+        assert sessions.call_count == 2 and preview.verify is False
+        assert result['unverified_url'] == 'https://preview.example/page'
+        preview.close.assert_called_once()
+
+
+def test_lenient_preview_still_blocks_non_public_destination(guard):
+    import requests
+    from common.public_http import InvalidAddress
+
+    guard.cfg.tls_mode = 'lenient'
+    guard.deny_on_warnings = []
+    with patch.object(guard, '_fetch_destination', side_effect=[
+            requests.exceptions.SSLError(), InvalidAddress()]):
+        result = guard.app.test_client().post('/guard/resolve', json=link(guard)).get_json()
+    assert result['block'] == 'invalid_address'
+    assert 'hash' not in result and 'unverified_url' not in result
+    assert not guard.cache.data
+
+
+def test_tls_mode_configuration(monkeypatch, tmp_path):
+    assert GuardConfig(salt='test-salt').tls_mode == 'strict'
+    monkeypatch.setenv('TLS_MODE', 'lenient')
+    assert GuardConfig.from_env().tls_mode == 'lenient'
+    path = tmp_path / 'guard.yml'
+    path.write_text('common:\n  salt: unit-test-secret\nguard_server:\n  tls_mode: lenient\n')
+    config = GuardConfig.from_yaml(str(path))
+    config.validate()
+    assert config.to_dict()['tls_mode'] == 'lenient'
+    config.tls_mode = 'unknown'
+    with pytest.raises(ValueError, match='TLS mode'):
+        config.validate()
+
+
+def test_lenient_preview_respects_destination_policy(guard):
+    import requests
+
+    guard.cfg.tls_mode = 'lenient'
+    guard.deny_on_warnings = []
+    blocked = 'https://blocked.example/'
+    with patch.object(guard, '_fetch_destination', side_effect=[
+            requests.exceptions.SSLError(), (blocked, '')]), patch.object(
+                guard.blocklist, 'is_url_blacklisted', side_effect=lambda url: url == blocked):
+        result = guard.app.test_client().post('/guard/resolve', json=link(guard)).get_json()
+    assert result['block'] == 'blacklisted'
+    assert 'hash' not in result and 'unverified_url' not in result
+    assert not guard.cache.data

@@ -23,6 +23,7 @@ def create_mock_args(**kwargs):
     """Create a mock args object with all required attributes."""
     args = MagicMock()
     # Set default values for all arguments that GuardConfig.from_args expects
+    args.tls_mode = kwargs.get('tls_mode', None)
     args.salt = kwargs.get('salt', None)
     args.listen_ip = kwargs.get('listen_ip', None)
     args.listen_port = kwargs.get('listen_port', None)

@@ -79,7 +79,7 @@ class TestResolveErrorHandling(unittest.TestCase):
         self.assertIn('warning', response_data)
         self.assertEqual(
             response_data['warning'], 
-            'ssl_certificate:This website has security certificate issues and could not be reached'
+            'ssl_certificate:This website has security certificate issues'
         )
 
     @patch('requests.Session')

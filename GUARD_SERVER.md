@@ -212,6 +212,7 @@ Optional parameters (command line):
 * `--resources-dir` Directory containing additional resources (images only)
 * `--timeout` Seconds to wait before the continue button activates (default `5`)
 * `--privacy` Disable logging of visited links
+* `--tls-mode` Certificate handling during resolution (`strict` by default, or `lenient`)
 * `--resolve` Resolve the final URL before showing the continue button (choices: `head`, `get`, default: `None` - disabled)
 * `--resolve-cache-file` File used to store resolved URLs
 * `--resolve-cache-days` Days to keep cached items (default `30`)
@@ -270,17 +271,29 @@ When URL resolution is enabled, the guard server can encounter various issues wh
 
 ### SSL Certificate Issues
 
-Any resolution warning prevents automatic continuation and the green verdict,
-even if the domains match. For mandatory certificate blocking, include
-`ssl_certificate` in the denied warnings. In this mode Guard stops at the first
-certificate failure. Advisory mode retains the unverified retry for compatibility.
+Any warning prevents automatic continuation and the green verdict. The
+default `strict` mode stops resolution on certificate failure. The user can
+still choose to open the original link in their browser. To block that choice,
+include `ssl_certificate` in `deny_on_warnings`. This takes precedence in both
+modes and prevents the retry.
+
+To inspect where a broken HTTPS redirect leads, set `guard_server.tls_mode`
+to `lenient`, use `--tls-mode lenient`, or set `TLS_MODE=lenient` in an
+environment-based deployment. Lenient mode retries the request once without
+certificate verification. It may disclose the URL and its query parameters
+to an impersonating server. Prefer a trusted CA bundle for internal issuers.
+
+Guard labels the preview as **Unverified destination** and shows its full URL
+as text in Details. Only the original URL receives a continuation credential.
+Guard never caches a certificate failure or uses an unverified page title.
+The public-address restriction applies throughout. Image inspection always
+requires valid certificates for HTTPS.
+
+### Response limits
 
 GET mode limits each decoded final page to 5 MiB by default. Override this
 with a positive byte count in `DETRACKIFY_MAX_RESPONSE_BYTES`. An oversized page produces a request error. HEAD requests do not
 read a page body. A zero countdown uses a five-second network timeout.
-- **Trigger**: Invalid, expired, or unverifiable SSL certificates
-- **Warning**: "⚠️ Security Certificate Warning"
-- **User Action**: Proceed with caution, consider contacting website owner
 
 ### Connection Problems
 - **Trigger**: Network connectivity issues, DNS failures

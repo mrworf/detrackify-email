@@ -68,6 +68,7 @@ The Docker build automatically excludes development tools during the build proce
 - `TIMEOUT`: Seconds before continue button activates (default: 5)
 - `PRIVACY`: Enable privacy mode - disable logging of visited links (true/false, default: false)
 - `DETRACKIFY_MAX_RESPONSE_BYTES`: Decoded final GET body limit in bytes (default: 5242880, or 5 MiB)
+- `TLS_MODE`: Guard certificate policy, `strict` (default) or `lenient` for [unverified previews](GUARD_SERVER.md#ssl-certificate-issues). With mounted YAML, set `guard_server.tls_mode`.
 - `RESOLVE`: Link resolution mode (head/get, default: None - disabled)
 - `RESOLVE_CACHE_FILE`: Path to cache file (default: /app/cache/resolve_cache.json)
 - `RESOLVE_CACHE_DAYS`: Days to keep cache entries (default: 30)

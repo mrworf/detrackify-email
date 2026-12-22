@@ -29,6 +29,7 @@ guard_server:
   privacy: false  # Disable logging of visited links
 
   # Link resolution settings
+  tls_mode: "strict"  # lenient permits an unverified preview only
   resolve: "head"  # 'head', 'get', or null to disable
   resolve_cache_file: "cache/resolve_cache.json"  # Path to cache file
   resolve_cache_days: 30  # Days to keep cache entries

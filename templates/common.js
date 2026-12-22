@@ -323,7 +323,12 @@ function populateTechnicalDetails(data, opts, templateData, warningDefinitions) 
   
   // Get URLs for highlighting logic
   const originalUrl = templateData.url || opts.url || '';
-  const resolvedUrl = data ? data.url : null;
+  const tlsFailure = data && parseWarningType(data.warning) === 'ssl_certificate';
+  const resolvedUrl = data && !tlsFailure ? data.url : null;
+  if (data && data.unverified_url) {
+    const label = document.querySelector('#tech-resolved-row .tech-detail-label');
+    if (label) label.textContent = opts.jsStrings.unverified_destination;
+  }
   
   // Prepare data for technical details mapping
   const senderEmail = templateData.sender_email || opts.sender_email;
@@ -336,7 +341,8 @@ function populateTechnicalDetails(data, opts, templateData, warningDefinitions) 
     'tech-sender': senderEmail ? highlightSenderEmail(senderEmail, senderDisplay, opts.sender_domain, originalUrl, resolvedUrl) : 'Unknown',
     'tech-link-name': displayText || 'Unknown',
     'tech-original-url': highlightUrlDomains(originalUrl, opts.sender_domain, resolvedUrl, true),
-    'tech-resolved-url': (opts.resolve && data && data.url) ? highlightUrlDomains(data.url, opts.sender_domain, resolvedUrl, false) : '',
+    'tech-resolved-url': (data && data.unverified_url) ||
+      (resolvedUrl ? highlightUrlDomains(resolvedUrl, opts.sender_domain, resolvedUrl, false) : ''),
     'tech-title': (opts.resolve && data && data.title) ? (() => {
       let displayTitle = data.title.trim();
       if (displayTitle.length > 100) {
@@ -387,7 +393,8 @@ function updateTechnicalDetails(techDetailsMap) {
 // Handle visibility of technical detail rows
 function handleTechnicalDetailsVisibility(opts, data, reason) {
   const ROW_VISIBILITY = [
-    ['tech-resolved-row', function() { return opts.resolve && data && data.url; }],
+    ['tech-resolved-row', function() { return opts.resolve && data &&
+      (data.unverified_url || (data.url && parseWarningType(data.warning) !== 'ssl_certificate')); }],
     ['tech-title-row', function() { return opts.resolve && data && data.title; }],
     ['tech-warning-row', function() { return data && data.warning; }],
     ['tech-block-reason-row', function() { return Boolean(reason); }],
@@ -642,7 +649,17 @@ function handleResolveMode(opts, warningDefinitions) {
         if (summary && data.domains_match) summary.querySelector('.mismatch').hidden = true;
         if (warning) {
           const notice = document.createElement('p');
+          notice.setAttribute('role', 'status');
           notice.textContent = warning.header;
+          if (parseWarningType(data.warning) === 'ssl_certificate') {
+            if (data.unverified_url) {
+              const preview = document.createElement('bdi');
+              preview.dir = 'ltr';
+              preview.textContent = extractDomainFromUrl(data.unverified_url);
+              notice.append(document.createElement('br'), s.unverified_destination + ': ', preview);
+            }
+            notice.append(document.createElement('br'), s.continue_original);
+          }
           document.getElementById('continueForm').before(notice);
         }
       }

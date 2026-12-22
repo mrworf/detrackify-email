@@ -77,6 +77,10 @@ else
         ARGS+=("--resolve" "$RESOLVE")
     fi
     
+    if [ -n "$TLS_MODE" ]; then
+        ARGS+=("--tls-mode" "$TLS_MODE")
+    fi
+
     if [ -n "$RESOLVE_CACHE_FILE" ]; then
         ARGS+=("--resolve-cache-file" "$RESOLVE_CACHE_FILE")
     fi

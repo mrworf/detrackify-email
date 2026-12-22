@@ -256,7 +256,7 @@ class GuardServer:
             try:
                 url = SharedUtils.strip_query_parameters(response.url, self.strip_prefixes)
                 title = ''
-                if self.resolve_get:
+                if self.resolve_get and verify:
                     html = read_body(response, self.response_limit)
                     try:
                         page = BeautifulSoup(html, 'html.parser')
@@ -286,7 +286,8 @@ class GuardServer:
         b64_sha = SharedUtils.generate_hash(data, '')
         key = SharedUtils.generate_hash('public-v1:' + data + b64_sha, '')
         entry = self.cache.get(key) if self.cache else None
-        resolution_warning = None  # Initialize here for all code paths
+        resolution_warning = None
+        unverified_url = None
         
         # Decode the payload early so info is available in all code paths
         info = SharedUtils.decode_base64_payload(data)
@@ -298,6 +299,12 @@ class GuardServer:
         initial_block = self.original_block(info)
         if initial_block:
             return jsonify(block=initial_block, url=info.get('url', ''), domains_match=False)
+
+        if entry and (entry.get('warning') or '').startswith('ssl_certificate:'):
+            if 'ssl_certificate' in self.deny_on_warnings:
+                return jsonify(block='warning_blocked:ssl_certificate', domains_match=False,
+                               warning=entry['warning'])
+            entry = None  # Never reuse an older unverified result.
 
         if entry:
             try:
@@ -323,15 +330,35 @@ class GuardServer:
             except requests.exceptions.SSLError:
                 logging.warning('SSL certificate verification failed')
                 resolution_warning = 'ssl_certificate:This website has security certificate issues'
-                # Preserve advisory resolution unless certificate policy requires denial.
-                if 'ssl_certificate' not in self.deny_on_warnings:
+                # The only selectable URL after a certificate failure is the original.
+                if self.cfg.tls_mode == 'lenient' and 'ssl_certificate' not in self.deny_on_warnings:
                     try:
-                        url, title = self._fetch_destination(target, verify=False)
+                        preview, _ = self._fetch_destination(target, verify=False)
+                        check_destination(preview)
+                        if self.blocklist.is_url_blacklisted(preview):
+                            return jsonify(block='blacklisted', domains_match=False,
+                                           warning=resolution_warning)
+                        unverified_url = preview
                     except InvalidAddress:
                         return jsonify(block='invalid_address', domains_match=False)
+                    except requests.RequestException as exc:
+                        logging.warning('Unverified preview unavailable')
+                        # Apply configured denials even when the preview fails.
+                        kind = 'request_error'
+                        if isinstance(exc, requests.Timeout):
+                            kind = 'connection_timeout'
+                        elif isinstance(exc, requests.TooManyRedirects):
+                            kind = 'too_many_redirects'
+                        elif isinstance(exc, requests.ConnectionError):
+                            kind = 'connection_error'
+                        if kind in self.deny_on_warnings:
+                            return jsonify(block='warning_blocked:' + kind,
+                                           domains_match=False, warning=resolution_warning)
                     except Exception:
-                        logging.warning('Fallback resolution also failed')
-                        resolution_warning += ' and could not be reached'
+                        logging.warning('Unexpected error during unverified preview')
+                        if 'unexpected_error' in self.deny_on_warnings:
+                            return jsonify(block='warning_blocked:unexpected_error',
+                                           domains_match=False, warning=resolution_warning)
 
             except requests.exceptions.ConnectionError:
                 # Connection errors (DNS, network, etc.) - log warning but continue
@@ -422,8 +449,9 @@ class GuardServer:
         if resolution_warning:
             response_data['warning'] = resolution_warning
         
-        # Store block reason in cache if caching is enabled
-        if self.cache and entry is None:  # Only store if this was a fresh resolution
+        if unverified_url and not block_reason:
+            response_data['unverified_url'] = unverified_url
+        if self.cache and entry is None and not (resolution_warning or '').startswith('ssl_certificate:'):
             self.cache.set(key, url, title, resolution_warning, block_reason)
         return jsonify(response_data), 200
 
@@ -550,6 +578,8 @@ def main():
                         help='Disable logging of visited links')
     parser.add_argument('--resolve', choices=['head', 'get'], default=None,
                         help='Resolve final destination using HEAD or GET requests')
+    parser.add_argument('--tls-mode', choices=['strict', 'lenient'], default=None,
+                        help='Certificate failure policy for Guard resolution (default: strict)')
     parser.add_argument('--resolve-cache-file', default=None, help='Path to JSON cache file')
     parser.add_argument('--resolve-cache-days', type=int, default=None,
                         help='Days to keep resolve results (default 30)')

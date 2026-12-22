@@ -50,6 +50,9 @@ class GuardConfig:
     # Development options (command line only)
     debug: bool = False
 
+    # TLS certificate failure handling during resolution
+    tls_mode: str = 'strict'
+
     @classmethod
     def from_yaml(cls, config_path: str) -> 'GuardConfig':
         """Load configuration from YAML using shared loader and strict validation."""
@@ -73,6 +76,7 @@ class GuardConfig:
                 listen_ip=guard_settings.get('listen_ip', '127.0.0.1'),
                 listen_port=guard_settings.get('listen_port', 9090),
                 resolve=guard_settings.get('resolve'),
+                tls_mode=guard_settings.get('tls_mode', 'strict'),
                 cache_file=guard_settings.get('resolve_cache_file'),
                 cache_days=guard_settings.get('resolve_cache_days', 30),
                 cache_max=guard_settings.get('resolve_cache_max', 4096),
@@ -125,6 +129,7 @@ class GuardConfig:
             listen_ip=os.getenv('LISTEN_IP', '127.0.0.1'),
             listen_port=get_env_int('LISTEN_PORT', 9090),
             resolve=os.getenv('RESOLVE'),
+            tls_mode=os.getenv('TLS_MODE', 'strict'),
             cache_file=os.getenv('RESOLVE_CACHE_FILE'),
             cache_days=get_env_int('RESOLVE_CACHE_DAYS', 30),
             cache_max=get_env_int('RESOLVE_CACHE_MAX', 4096),
@@ -169,6 +174,8 @@ class GuardConfig:
             config.privacy = True
         if args.resolve is not None:
             config.resolve = args.resolve
+        if getattr(args, 'tls_mode', None) is not None:
+            config.tls_mode = args.tls_mode
         if args.resolve_cache_file is not None:
             config.cache_file = args.resolve_cache_file
         if args.resolve_cache_days is not None:
@@ -212,6 +219,8 @@ class GuardConfig:
         
         if self.resolve and self.resolve not in ['head', 'get']:
             raise ValueError("Resolve must be 'head', 'get', or None")
+        if self.tls_mode not in ('strict', 'lenient'):
+            raise ValueError("TLS mode must be 'strict' or 'lenient'")
         
         if self.cache_days < 0:
             raise ValueError("Cache days must be non-negative")
@@ -237,6 +246,7 @@ class GuardConfig:
             'listen_ip': self.listen_ip,
             'listen_port': self.listen_port,
             'resolve': self.resolve,
+            'tls_mode': self.tls_mode,
             'resolve_cache_file': self.cache_file,
             'resolve_cache_days': self.cache_days,
             'resolve_cache_max': self.cache_max,
