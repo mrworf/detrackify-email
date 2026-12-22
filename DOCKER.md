@@ -67,6 +67,7 @@ The Docker build automatically excludes development tools during the build proce
 #### Optional
 - `TIMEOUT`: Seconds before continue button activates (default: 5)
 - `PRIVACY`: Enable privacy mode - disable logging of visited links (true/false, default: false)
+- `DETRACKIFY_MAX_RESPONSE_BYTES`: Decoded final GET body limit in bytes (default: 5242880, or 5 MiB)
 - `RESOLVE`: Link resolution mode (head/get, default: None - disabled)
 - `RESOLVE_CACHE_FILE`: Path to cache file (default: /app/cache/resolve_cache.json)
 - `RESOLVE_CACHE_DAYS`: Days to keep cache entries (default: 30)
@@ -503,6 +504,7 @@ docker run -d \
 | Variable | Description | Default |
 |----------|-------------|---------|
 | `LMTP_DOWNSTREAM_TIMEOUT` | Optional positive socket timeout in seconds for downstream delivery | System default |
+| `DETRACKIFY_MAX_RESPONSE_BYTES` | Decoded final image response limit in bytes | `5242880` (5 MiB) |
 | `LMTP_LISTEN` | Listen address (`host:port` or socket path) | `0.0.0.0:10024` |
 | `LMTP_DOWNSTREAM` | Downstream LMTP target (required if no config file) | None |
 | `GUARD_SERVER` | Guard server URL | None |

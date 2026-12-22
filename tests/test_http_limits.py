@@ -32,3 +32,26 @@ def test_get_closes_on_limit(monkeypatch):
             sessions.return_value.close.assert_called_once()
     finally:
         server.cache.close()
+
+
+@pytest.mark.parametrize('value', [None, ''])
+def test_default_body_limit(monkeypatch, value):
+    if value is None:
+        monkeypatch.delenv('DETRACKIFY_MAX_RESPONSE_BYTES', raising=False)
+    else:
+        monkeypatch.setenv('DETRACKIFY_MAX_RESPONSE_BYTES', value)
+    limit = response_limit()
+    assert limit == 5 * 1024 * 1024
+    response = Mock()
+    response.iter_content.return_value = [b'x' * 65536] * 80
+    assert len(read_body(response, limit)) == limit
+    response.iter_content.return_value.append(b'x')
+    with pytest.raises(requests.RequestException):
+        read_body(response, limit)
+
+
+@pytest.mark.parametrize('value', ['0', '-1', 'invalid'])
+def test_invalid_body_limit(monkeypatch, value):
+    monkeypatch.setenv('DETRACKIFY_MAX_RESPONSE_BYTES', value)
+    with pytest.raises(ValueError):
+        response_limit()

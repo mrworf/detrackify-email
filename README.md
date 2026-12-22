@@ -208,7 +208,7 @@ docker-compose --profile proxy up -d
 
 ## Security Considerations
 
-Set `DETRACKIFY_MAX_RESPONSE_BYTES` to a positive byte count to limit decoded final GET bodies for Guard title lookups and mail image inspection. The default leaves the previous size behavior unchanged. This limit does not cover intermediate redirects. Restrict outbound access at the network layer as well.
+Guard title lookups and mail image inspection limit each decoded final GET response to **5 MiB (5,242,880 bytes)** by default. Set `DETRACKIFY_MAX_RESPONSE_BYTES` to a positive byte count to override it. This limit does not cover intermediate redirects. Restrict outbound access at the network layer as well.
 
 - **Change the default salt**: Always use a secure random salt
   Guard and the mail processor warn on shipped example values. Replace the mounted example YAML before deployment. Changing the secret invalidates previously generated links.

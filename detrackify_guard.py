@@ -252,8 +252,7 @@ class GuardServer:
                 url = SharedUtils.strip_query_parameters(response.url, self.strip_prefixes)
                 title = ''
                 if self.resolve_get:
-                    html = (read_body(response, self.response_limit)
-                            if self.response_limit else response.text)
+                    html = read_body(response, self.response_limit)
                     try:
                         page = BeautifulSoup(html, 'html.parser')
                         if page.title and page.title.string:

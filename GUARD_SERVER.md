@@ -275,8 +275,8 @@ even if the domains match. For mandatory certificate blocking, include
 `ssl_certificate` in the denied warnings. In this mode Guard stops at the first
 certificate failure. Advisory mode retains the unverified retry for compatibility.
 
-For GET mode, set `DETRACKIFY_MAX_RESPONSE_BYTES` to cap the decoded final
-page body. An oversized page produces a request error. HEAD requests do not
+GET mode limits each decoded final page to 5 MiB by default. Override this
+with a positive byte count in `DETRACKIFY_MAX_RESPONSE_BYTES`. An oversized page produces a request error. HEAD requests do not
 read a page body. A zero countdown uses a five-second network timeout.
 - **Trigger**: Invalid, expired, or unverifiable SSL certificates
 - **Warning**: "⚠️ Security Certificate Warning"
