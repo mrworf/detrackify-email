@@ -10,7 +10,7 @@ from typing import Optional, List
 import yaml
 from guard.utils import GuardUtils
 from common.utils import SharedUtils
-from common.config_loader import load_config_sections
+from common.config_loader import load_config_sections, warn_example_salt
 
 
 @dataclass
@@ -203,6 +203,7 @@ class GuardConfig:
         if not self.salt:
             raise ValueError("Guard salt is required")
         
+        warn_example_salt(self.salt)
         if self.timeout < 0:
             raise ValueError("Timeout must be non-negative")
         

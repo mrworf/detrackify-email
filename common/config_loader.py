@@ -12,6 +12,18 @@ from typing import Any, Dict, Tuple
 import yaml
 
 
+def warn_example_salt(salt: str) -> None:
+    """Warn without revealing the configured value or invalidating existing mail."""
+    examples = (
+        'your-secret-salt-here', 'your-secure-salt-here-should-be-long-and-random',
+        'mysecret123', 'my-secret-salt-123', 'test123456789', 'changeme123',
+        'your_secure_salt', 'your_secure_salt_here', 'mysalt', 'test-salt-123',
+    )
+    if isinstance(salt, str) and (len(salt.strip()) < 8 or salt.strip().lower() in examples):
+        logging.warning('Guard uses a short or example salt. Configure the same private random '
+                        'secret in the mail processor and Guard before production use.')
+
+
 ALLOWED_COMMON_KEYS = {
     'salt',
     'domain_aliases_file',

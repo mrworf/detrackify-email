@@ -209,6 +209,7 @@ docker-compose --profile proxy up -d
 ## Security Considerations
 
 - **Change the default salt**: Always use a secure random salt
+  Guard and the mail processor warn on shipped example values. Replace the mounted example YAML before deployment. Changing the secret invalidates previously generated links.
 - **Enable HTTPS**: Use SSL certificates in production
 - **Enable privacy mode**: Disable link logging in sensitive environments
 - **Regular updates**: Keep dependencies and container images updated

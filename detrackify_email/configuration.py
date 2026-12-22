@@ -11,7 +11,7 @@ from common.utils import SharedUtils
 from common.alias import DomainAliases
 from common.blocklist import Blocklist
 from common.cache import Cache
-from common.config_loader import load_config_sections
+from common.config_loader import load_config_sections, warn_example_salt
 
 
 class Configuration:
@@ -437,6 +437,7 @@ class Configuration:
                 raise ValueError('Guard server must include http or https scheme')
             if server.startswith('http://'):
                 logging.warning('Guard server is using HTTP, consider HTTPS')
+            warn_example_salt(salt)
             if not salt or len(salt) < 8:
                 raise ValueError('Guardsalt must be at least 8 characters')
     
