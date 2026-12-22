@@ -8,6 +8,7 @@ and forwards it to a downstream LMTP server (e.g., Dovecot).
 import asyncio
 import io
 import logging
+import math
 import os
 import signal
 import smtplib
@@ -59,13 +60,19 @@ class DetrackifyLMTPHandler:
     def __init__(self, config: Configuration, downstream: str):
         self.config = config
         self.downstream = downstream
+        self._delivery_lock = asyncio.Lock()
+        value = os.getenv('LMTP_DOWNSTREAM_TIMEOUT')
+        self.timeout = float(value) if value else None
+        if self.timeout is not None and (not math.isfinite(self.timeout) or self.timeout <= 0):
+            raise ValueError('LMTP_DOWNSTREAM_TIMEOUT must be a positive number of seconds')
 
     def _connect_downstream(self) -> smtplib.LMTP:
         """Connect to the downstream LMTP server."""
         host, port = parse_address(self.downstream)
+        options = {} if self.timeout is None else {'timeout': self.timeout}
         if port is not None:
-            return smtplib.LMTP(host, port)
-        return smtplib.LMTP(host)
+            return smtplib.LMTP(host, port, **options)
+        return smtplib.LMTP(host, **options)
 
     def _process_message(self, raw_data: bytes) -> bytes:
         """Run the raw email through Detrackify, returning processed bytes.
@@ -87,14 +94,21 @@ class DetrackifyLMTPHandler:
         LMTP requires one response line per recipient (RFC 2033 Sec 4.2).
         We process the message once, then deliver per-recipient to the downstream.
         """
-        processed = self._process_message(envelope.content)
+        # Shared processing configuration remains serial, while the event loop
+        # can still handle handshakes and shutdown during downstream I/O.
+        async with self._delivery_lock:
+            return await asyncio.to_thread(self._deliver, envelope.content,
+                                           envelope.mail_from, tuple(envelope.rcpt_tos))
+
+    def _deliver(self, content, sender, recipients):
+        processed = self._process_message(content)
         responses = []
 
-        for rcpt in envelope.rcpt_tos:
+        for rcpt in recipients:
             try:
                 downstream = self._connect_downstream()
                 try:
-                    downstream.sendmail(envelope.mail_from, [rcpt], processed)
+                    downstream.sendmail(sender, [rcpt], processed)
                     responses.append(f'250 OK <{rcpt}>')
                 except smtplib.SMTPRecipientsRefused as exc:
                     code, msg = list(exc.recipients.values())[0]
@@ -104,8 +118,9 @@ class DetrackifyLMTPHandler:
                 finally:
                     try:
                         downstream.quit()
-                    except smtplib.SMTPException:
-                        pass
+                    except OSError:
+                        # A late disconnect must not add a second recipient result.
+                        downstream.close()
             except Exception as exc:
                 logging.exception("Failed to deliver to %s via downstream %s", rcpt, self.downstream)
                 responses.append(f'451 Temporary failure delivering to <{rcpt}>')
@@ -129,6 +144,8 @@ def run_lmtp_server(config: Configuration, *, foreground: bool = True) -> None:
 
     host, port = parse_address(listen)
     if port is not None:
+        if host in ('', '::', '0.0.0.0'):
+            logging.warning("LMTP listens on all interfaces. Restrict access to trusted mail servers.")
         controller = LMTPController(handler, hostname=host, port=port)
         logging.info("Starting LMTP server on %s:%d (downstream: %s)", host, port, downstream)
     else:

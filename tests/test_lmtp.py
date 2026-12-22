@@ -381,3 +381,22 @@ class TestRunLMTPServerValidation(unittest.TestCase):
 
         with pytest.raises(ValueError, match="downstream"):
             run_lmtp_server(config, foreground=False)
+
+
+def test_downstream_timeout_preserves_accepted_delivery(monkeypatch):
+    monkeypatch.setenv('LMTP_DOWNSTREAM_TIMEOUT', '5')
+    handler = DetrackifyLMTPHandler(Configuration(), '127.0.0.1:10025')
+    envelope = MagicMock(content=SIMPLE_EMAIL, mail_from='test@example.org',
+                         rcpt_tos=['recipient@example.org'])
+    with patch('smtplib.LMTP') as connect:
+        connect.return_value.quit.side_effect = TimeoutError()
+        result = asyncio.run(handler.handle_DATA(None, None, envelope))
+    connect.assert_called_once_with('127.0.0.1', 10025, timeout=5)
+    assert result == '250 OK <recipient@example.org>'
+    connect.return_value.close.assert_called_once()
+
+
+def test_invalid_downstream_timeout(monkeypatch):
+    monkeypatch.setenv('LMTP_DOWNSTREAM_TIMEOUT', '-1')
+    with pytest.raises(ValueError):
+        DetrackifyLMTPHandler(Configuration(), '/tmp/lmtp')

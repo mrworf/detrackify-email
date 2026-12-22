@@ -502,6 +502,7 @@ docker run -d \
 
 | Variable | Description | Default |
 |----------|-------------|---------|
+| `LMTP_DOWNSTREAM_TIMEOUT` | Optional positive socket timeout in seconds for downstream delivery | System default |
 | `LMTP_LISTEN` | Listen address (`host:port` or socket path) | `0.0.0.0:10024` |
 | `LMTP_DOWNSTREAM` | Downstream LMTP target (required if no config file) | None |
 | `GUARD_SERVER` | Guard server URL | None |
