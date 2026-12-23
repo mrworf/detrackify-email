@@ -1,0 +1,109 @@
+heading: Giver dette link mening?
+button: Det giver mening — fortsæt
+categories:
+  ad:
+    name: onlineannoncer
+    description: Organisationer bruger ofte {service} til onlineannoncer.
+    question: Forventede du en annonce fra denne afsender?
+  analytics:
+    name: besøgsstatistik
+    description: Organisationer bruger ofte {service} til besøgsstatistik.
+    question: Forventede du et link der måler besøg fra denne afsender?
+  cdn:
+    name: levering af webfiler
+    description: Organisationer bruger ofte {service} til levering af webfiler.
+    question: Forventede du en webfil fra denne afsender?
+  consent-provider:
+    name: privatlivsindstillinger
+    description: Organisationer bruger ofte {service} til privatlivsindstillinger.
+    question: Forventede du et spørgsmål om privatliv fra denne afsender?
+  content:
+    name: udgivelse af indhold
+    description: Organisationer bruger ofte {service} til udgivelse af indhold.
+    question: Forventede du et opslag fra denne afsender?
+  customer-success:
+    name: kundeservice
+    description: Organisationer bruger ofte {service} til kundeservice.
+    question: Forventede du en supportbesked fra denne afsender?
+  hosting:
+    name: hosting af hjemmesider
+    description: Organisationer bruger ofte {service} til hosting af hjemmesider.
+    question: Forventede du en hjemmeside fra denne afsender?
+  marketing:
+    name: markedsføring
+    description: Organisationer bruger ofte {service} til markedsføring.
+    question: Forventede du et tilbud fra denne afsender?
+  other:
+    name: onlinetjenester
+    description: Organisationer bruger ofte {service} til onlinetjenester.
+    question: Forventede du et link til tjenesten fra denne afsender?
+  social:
+    name: sociale medier
+    description: Organisationer bruger ofte {service} til sociale medier.
+    question: Forventede du et opslag på sociale medier fra denne afsender?
+  tag-manager:
+    name: styring af sporingsværktøjer
+    description: Organisationer bruger ofte {service} til styring af sporingsværktøjer.
+    question: Forventede du et sporingslink fra denne afsender?
+  utility:
+    name: onlineværktøjer
+    description: Organisationer bruger ofte {service} til onlineværktøjer.
+    question: Forventede du et onlineværktøj fra denne afsender?
+  video:
+    name: deling af videoer
+    description: Organisationer bruger ofte {service} til deling af videoer.
+    question: Forventede du en video fra denne afsender?
+  newsletter:
+    name: nyhedsbreve og meddelelser
+    description: Organisationer bruger ofte {service} til nyhedsbreve og meddelelser.
+    question: Forventede du et nyhedsbrev fra denne afsender?
+  payment:
+    name: onlinebetalinger
+    description: Organisationer bruger ofte {service} til onlinebetalinger.
+    question: Forventede du en betalingsanmodning fra denne afsender?
+    caution: Tjek modtager og beløb, før du betaler.
+  fundraising:
+    name: indsamlinger
+    description: Organisationer bruger ofte {service} til indsamlinger.
+    question: Forventede du en indsamling fra denne afsender?
+    caution: Tjek modtager og beløb, før du betaler.
+  events:
+    name: tilmelding til arrangementer
+    description: Organisationer bruger ofte {service} til tilmelding til arrangementer.
+    question: Forventede du en invitation til et arrangement fra denne afsender?
+  appointments:
+    name: tidsbestilling
+    description: Organisationer bruger ofte {service} til tidsbestilling.
+    question: Forventede du en tidsbestilling fra denne afsender?
+  community:
+    name: foreningsaktiviteter
+    description: Organisationer bruger ofte {service} til foreningsaktiviteter.
+    question: Forventede du foreningsnyt fra denne afsender?
+  meetings:
+    name: onlinemøder
+    description: Organisationer bruger ofte {service} til onlinemøder.
+    question: Forventede du en mødeinvitation fra denne afsender?
+  delivery:
+    name: pakkesporing
+    description: Organisationer bruger ofte {service} til pakkesporing.
+    question: Forventede du en leveringsbesked fra denne afsender?
+  documents:
+    name: deling af dokumenter
+    description: Organisationer bruger ofte {service} til deling af dokumenter.
+    question: Forventede du et dokument fra denne afsender?
+  signatures:
+    name: elektroniske underskrifter
+    description: Organisationer bruger ofte {service} til elektroniske underskrifter.
+    question: Forventede du en anmodning om underskrift fra denne afsender?
+  surveys:
+    name: spørgeskemaer og formularer
+    description: Organisationer bruger ofte {service} til spørgeskemaer og formularer.
+    question: Forventede du et spørgeskema fra denne afsender?
+  email-delivery:
+    name: udsendelse af e-mail
+    description: Organisationer bruger ofte {service} til udsendelse af e-mail.
+    question: Forventede du et link via e-mail fra denne afsender?
+  shortener:
+    name: forkortelse af links
+    description: Organisationer bruger ofte {service} til forkortelse af links.
+    question: Forventede du et kort link fra denne afsender?

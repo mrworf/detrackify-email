@@ -1,0 +1,64 @@
+# Each domains list replaces the matched provider's entire upstream list.
+exclude:
+  - "*.list-manage.com"
+  - "*.chimpstatic.com"
+  - "*.sendgrid.net"
+  - "*.mandrillapp.com"
+  - "*.cloudfront.net"
+  - "*.amazonaws.com"
+  - "*.googleusercontent.com"
+  - "*.blob.core.windows.net"
+  - "*.azurewebsites.net"
+  - "*.github.io"
+  - "*.bit.ly"
+  - bit.ly
+  - tinyurl.com
+  - t.co
+services:
+  mailchimp: {source: Mailchimp, category: newsletter, domains: [mailchi.mp]}
+  constant-contact: {source: Constant Contact, category: newsletter, domains: [myemail.constantcontact.com]}
+  stripe: {source: Stripe, category: payment, domains: [buy.stripe.com, checkout.stripe.com, invoice.stripe.com]}
+  paypal: {source: PayPal, category: payment, domains: [www.paypal.com]}
+  square: {name: Square, category: payment, domains: [checkout.square.site]}
+  adyen: {source: Adyen, category: payment, domains: [pay.adyen.com]}
+  razorpay: {name: Razorpay, category: payment, domains: [pages.razorpay.com]}
+  gocardless: {name: GoCardless, category: payment, domains: [pay.gocardless.com]}
+  donorbox: {name: Donorbox, category: fundraising, domains: [donorbox.org]}
+  gofundme: {name: GoFundMe, category: fundraising, domains: [www.gofundme.com]}
+  givebutter: {name: Givebutter, category: fundraising, domains: [givebutter.com]}
+  justgiving: {name: JustGiving, category: fundraising, domains: [www.justgiving.com]}
+  tiltify: {name: Tiltify, category: fundraising, domains: [tiltify.com]}
+  eventbrite: {source: Eventbrite, category: events, domains: [www.eventbrite.com, www.eventbrite.co.uk]}
+  signupgenius: {name: SignUpGenius, category: events, domains: [www.signupgenius.com]}
+  meetup: {name: Meetup, category: events, domains: [www.meetup.com]}
+  ticketmaster: {source: TicketMaster, name: Ticketmaster, category: events, domains: [www.ticketmaster.com]}
+  humanitix: {name: Humanitix, category: events, domains: [events.humanitix.com]}
+  tickettailor: {name: Ticket Tailor, category: events, domains: [www.tickettailor.com]}
+  pretix: {name: pretix, category: events, domains: [pretix.eu]}
+  calendly: {source: Calendly, category: appointments, domains: [calendly.com]}
+  acuity: {name: Acuity Scheduling, category: appointments, domains: [app.acuityscheduling.com]}
+  cal: {name: Cal.com, category: appointments, domains: [cal.com]}
+  doodle: {name: Doodle, category: appointments, domains: [doodle.com]}
+  booksy: {name: Booksy, category: appointments, domains: [booksy.com]}
+  church-center: {name: Church Center, category: community, domains: ["*.churchcenter.com"]}
+  flocknote: {name: Flocknote, category: community, domains: ["*.flocknote.com"]}
+  zoom: {name: Zoom, category: meetings, domains: [zoom.us, us02web.zoom.us, us04web.zoom.us, us05web.zoom.us, us06web.zoom.us]}
+  meet: {name: Google Meet, category: meetings, domains: [meet.google.com]}
+  teams: {name: Microsoft Teams, category: meetings, domains: [teams.microsoft.com, teams.live.com]}
+  webex: {name: Webex, category: meetings, domains: [meetings.webex.com]}
+  jitsi: {name: Jitsi Meet, category: meetings, domains: [meet.jit.si]}
+  gotomeeting: {name: GoTo Meeting, category: meetings, domains: [meet.goto.com]}
+  usps: {name: USPS, category: delivery, domains: [tools.usps.com]}
+  ups: {name: UPS, category: delivery, domains: [www.ups.com]}
+  fedex: {name: FedEx, category: delivery, domains: [www.fedex.com]}
+  dhl: {name: DHL, category: delivery, domains: [www.dhl.com]}
+  royalmail: {name: Royal Mail, category: delivery, domains: [www.royalmail.com]}
+  postnord: {name: PostNord, category: delivery, domains: [www.postnord.se, www.postnord.dk]}
+  dropbox: {source: Dropbox, category: documents, domains: [www.dropbox.com]}
+  drive: {name: Google Drive, category: documents, domains: [drive.google.com]}
+  onedrive: {name: OneDrive, category: documents, domains: [onedrive.live.com]}
+  docusign: {name: Docusign, category: signatures, domains: [apps.docusign.com, www.docusign.net]}
+  adobe-sign: {name: Adobe Acrobat Sign, category: signatures, domains: [secure.adobesign.com]}
+  surveymonkey: {source: SurveyMonkey, category: surveys, domains: [www.surveymonkey.com]}
+  typeform: {name: Typeform, category: surveys, domains: [form.typeform.com]}
+  bitly: {source: Bitly, category: shortener, domains: []}

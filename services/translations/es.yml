@@ -1,0 +1,109 @@
+heading: ¿Tiene sentido este enlace?
+button: Tiene sentido — continuar
+categories:
+  ad:
+    name: publicidad en línea
+    description: Las organizaciones suelen usar {service} para publicidad en línea.
+    question: ¿Esperabas un anuncio de este remitente?
+  analytics:
+    name: estadísticas de visitas
+    description: Las organizaciones suelen usar {service} para estadísticas de visitas.
+    question: ¿Esperabas un enlace que mide visitas de este remitente?
+  cdn:
+    name: distribuir archivos web
+    description: Las organizaciones suelen usar {service} para distribuir archivos web.
+    question: ¿Esperabas un archivo web de este remitente?
+  consent-provider:
+    name: gestionar preferencias de privacidad
+    description: Las organizaciones suelen usar {service} para gestionar preferencias de privacidad.
+    question: ¿Esperabas una solicitud de privacidad de este remitente?
+  content:
+    name: publicar contenido
+    description: Las organizaciones suelen usar {service} para publicar contenido.
+    question: ¿Esperabas una publicación de este remitente?
+  customer-success:
+    name: atención al cliente
+    description: Las organizaciones suelen usar {service} para atención al cliente.
+    question: ¿Esperabas un mensaje de soporte de este remitente?
+  hosting:
+    name: alojar sitios web
+    description: Las organizaciones suelen usar {service} para alojar sitios web.
+    question: ¿Esperabas una página web de este remitente?
+  marketing:
+    name: campañas de marketing
+    description: Las organizaciones suelen usar {service} para campañas de marketing.
+    question: ¿Esperabas una oferta de este remitente?
+  other:
+    name: servicios en línea
+    description: Las organizaciones suelen usar {service} para servicios en línea.
+    question: ¿Esperabas este servicio de este remitente?
+  social:
+    name: redes sociales
+    description: Las organizaciones suelen usar {service} para redes sociales.
+    question: ¿Esperabas una publicación en redes sociales de este remitente?
+  tag-manager:
+    name: gestionar herramientas de seguimiento
+    description: Las organizaciones suelen usar {service} para gestionar herramientas de seguimiento.
+    question: ¿Esperabas un enlace de seguimiento de este remitente?
+  utility:
+    name: herramientas en línea
+    description: Las organizaciones suelen usar {service} para herramientas en línea.
+    question: ¿Esperabas esta herramienta de este remitente?
+  video:
+    name: compartir vídeos
+    description: Las organizaciones suelen usar {service} para compartir vídeos.
+    question: ¿Esperabas un vídeo de este remitente?
+  newsletter:
+    name: boletines y anuncios
+    description: Las organizaciones suelen usar {service} para boletines y anuncios.
+    question: ¿Esperabas un boletín o anuncio de este remitente?
+  payment:
+    name: pagos en línea
+    description: Las organizaciones suelen usar {service} para pagos en línea.
+    question: ¿Esperabas una solicitud de pago de este remitente?
+    caution: Comprueba el destinatario y el importe antes de pagar.
+  fundraising:
+    name: recaudar donaciones
+    description: Las organizaciones suelen usar {service} para recaudar donaciones.
+    question: ¿Esperabas una solicitud de donación de este remitente?
+    caution: Comprueba el destinatario y el importe antes de pagar.
+  events:
+    name: inscripciones a eventos
+    description: Las organizaciones suelen usar {service} para inscripciones a eventos.
+    question: ¿Esperabas una invitación a un evento de este remitente?
+  appointments:
+    name: reservar citas
+    description: Las organizaciones suelen usar {service} para reservar citas.
+    question: ¿Esperabas una cita de este remitente?
+  community:
+    name: actividades comunitarias
+    description: Las organizaciones suelen usar {service} para actividades comunitarias.
+    question: ¿Esperabas noticias de la comunidad de este remitente?
+  meetings:
+    name: reuniones en línea
+    description: Las organizaciones suelen usar {service} para reuniones en línea.
+    question: ¿Esperabas una invitación a una reunión de este remitente?
+  delivery:
+    name: seguimiento de envíos
+    description: Las organizaciones suelen usar {service} para seguimiento de envíos.
+    question: ¿Esperabas información de envío de este remitente?
+  documents:
+    name: compartir documentos
+    description: Las organizaciones suelen usar {service} para compartir documentos.
+    question: ¿Esperabas un documento de este remitente?
+  signatures:
+    name: firmas electrónicas
+    description: Las organizaciones suelen usar {service} para firmas electrónicas.
+    question: ¿Esperabas una solicitud de firma de este remitente?
+  surveys:
+    name: encuestas y formularios
+    description: Las organizaciones suelen usar {service} para encuestas y formularios.
+    question: ¿Esperabas una encuesta de este remitente?
+  email-delivery:
+    name: enviar correos
+    description: Las organizaciones suelen usar {service} para enviar correos.
+    question: ¿Esperabas un enlace por correo de este remitente?
+  shortener:
+    name: acortar enlaces
+    description: Las organizaciones suelen usar {service} para acortar enlaces.
+    question: ¿Esperabas un enlace corto de este remitente?

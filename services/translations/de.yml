@@ -1,0 +1,109 @@
+heading: Passt dieser Link zur Nachricht?
+button: Das passt — weiter
+categories:
+  ad:
+    name: Onlinewerbung
+    description: Organisationen nutzen {service} häufig für Onlinewerbung.
+    question: Haben Sie von diesem Absender Werbung erwartet?
+  analytics:
+    name: Besuchsstatistiken
+    description: Organisationen nutzen {service} häufig für Besuchsstatistiken.
+    question: Haben Sie von diesem Absender einen Link zur Besuchsmessung erwartet?
+  cdn:
+    name: die Auslieferung von Webdateien
+    description: Organisationen nutzen {service} häufig für die Auslieferung von Webdateien.
+    question: Haben Sie von diesem Absender eine Webdatei erwartet?
+  consent-provider:
+    name: Datenschutzeinstellungen
+    description: Organisationen nutzen {service} häufig für Datenschutzeinstellungen.
+    question: Haben Sie von diesem Absender eine Datenschutzanfrage erwartet?
+  content:
+    name: die Veröffentlichung von Inhalten
+    description: Organisationen nutzen {service} häufig für die Veröffentlichung von Inhalten.
+    question: Haben Sie von diesem Absender einen Beitrag erwartet?
+  customer-success:
+    name: Kundenservice
+    description: Organisationen nutzen {service} häufig für Kundenservice.
+    question: Haben Sie von diesem Absender eine Supportnachricht erwartet?
+  hosting:
+    name: Webhosting
+    description: Organisationen nutzen {service} häufig für Webhosting.
+    question: Haben Sie von diesem Absender eine Webseite erwartet?
+  marketing:
+    name: Werbeaktionen
+    description: Organisationen nutzen {service} häufig für Werbeaktionen.
+    question: Haben Sie von diesem Absender ein Angebot erwartet?
+  other:
+    name: Onlinedienste
+    description: Organisationen nutzen {service} häufig für Onlinedienste.
+    question: Haben Sie von diesem Absender einen Link zu diesem Dienst erwartet?
+  social:
+    name: soziale Netzwerke
+    description: Organisationen nutzen {service} häufig für soziale Netzwerke.
+    question: Haben Sie von diesem Absender einen Beitrag in sozialen Medien erwartet?
+  tag-manager:
+    name: die Verwaltung von Tracking-Tools
+    description: Organisationen nutzen {service} häufig für die Verwaltung von Tracking-Tools.
+    question: Haben Sie von diesem Absender einen Tracking-Link erwartet?
+  utility:
+    name: Onlinewerkzeuge
+    description: Organisationen nutzen {service} häufig für Onlinewerkzeuge.
+    question: Haben Sie von diesem Absender dieses Werkzeug erwartet?
+  video:
+    name: Videos
+    description: Organisationen nutzen {service} häufig für Videos.
+    question: Haben Sie von diesem Absender ein Video erwartet?
+  newsletter:
+    name: Newsletter und Ankündigungen
+    description: Organisationen nutzen {service} häufig für Newsletter und Ankündigungen.
+    question: Haben Sie von diesem Absender einen Newsletter erwartet?
+  payment:
+    name: Onlinezahlungen
+    description: Organisationen nutzen {service} häufig für Onlinezahlungen.
+    question: Haben Sie von diesem Absender eine Zahlungsaufforderung erwartet?
+    caution: Prüfen Sie vor dem Bezahlen Empfänger und Betrag.
+  fundraising:
+    name: Spendenaktionen
+    description: Organisationen nutzen {service} häufig für Spendenaktionen.
+    question: Haben Sie von diesem Absender einen Spendenaufruf erwartet?
+    caution: Prüfen Sie vor dem Bezahlen Empfänger und Betrag.
+  events:
+    name: Veranstaltungsanmeldungen
+    description: Organisationen nutzen {service} häufig für Veranstaltungsanmeldungen.
+    question: Haben Sie von diesem Absender eine Einladung erwartet?
+  appointments:
+    name: Terminbuchungen
+    description: Organisationen nutzen {service} häufig für Terminbuchungen.
+    question: Haben Sie von diesem Absender einen Termin erwartet?
+  community:
+    name: Gemeindeaktivitäten
+    description: Organisationen nutzen {service} häufig für Gemeindeaktivitäten.
+    question: Haben Sie von diesem Absender Gemeindenachrichten erwartet?
+  meetings:
+    name: Onlinebesprechungen
+    description: Organisationen nutzen {service} häufig für Onlinebesprechungen.
+    question: Haben Sie von diesem Absender eine Besprechungseinladung erwartet?
+  delivery:
+    name: Sendungsverfolgung
+    description: Organisationen nutzen {service} häufig für Sendungsverfolgung.
+    question: Haben Sie von diesem Absender eine Versandmeldung erwartet?
+  documents:
+    name: den Austausch von Dokumenten
+    description: Organisationen nutzen {service} häufig für den Austausch von Dokumenten.
+    question: Haben Sie von diesem Absender ein Dokument erwartet?
+  signatures:
+    name: elektronische Unterschriften
+    description: Organisationen nutzen {service} häufig für elektronische Unterschriften.
+    question: Haben Sie von diesem Absender eine Bitte um Unterschrift erwartet?
+  surveys:
+    name: Umfragen und Formulare
+    description: Organisationen nutzen {service} häufig für Umfragen und Formulare.
+    question: Haben Sie von diesem Absender eine Umfrage erwartet?
+  email-delivery:
+    name: E-Mail-Versand
+    description: Organisationen nutzen {service} häufig für E-Mail-Versand.
+    question: Haben Sie von diesem Absender einen E-Mail-Link erwartet?
+  shortener:
+    name: Kurzlinks
+    description: Organisationen nutzen {service} häufig für Kurzlinks.
+    question: Haben Sie von diesem Absender einen Kurzlink erwartet?

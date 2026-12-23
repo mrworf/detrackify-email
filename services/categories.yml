@@ -1,0 +1,52 @@
+ad:
+  enabled: false
+analytics:
+  enabled: false
+cdn:
+  enabled: false
+consent-provider:
+  enabled: false
+content:
+  enabled: false
+customer-success:
+  enabled: false
+hosting:
+  enabled: false
+marketing:
+  enabled: false
+other:
+  enabled: false
+social:
+  enabled: false
+tag-manager:
+  enabled: false
+utility:
+  enabled: false
+video:
+  enabled: false
+newsletter:
+  enabled: true
+payment:
+  enabled: true
+fundraising:
+  enabled: true
+events:
+  enabled: true
+appointments:
+  enabled: true
+community:
+  enabled: true
+meetings:
+  enabled: true
+delivery:
+  enabled: true
+documents:
+  enabled: false
+signatures:
+  enabled: false
+surveys:
+  enabled: false
+email-delivery:
+  enabled: false
+shortener:
+  enabled: false

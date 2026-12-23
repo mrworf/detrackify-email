@@ -1,0 +1,109 @@
+heading: Does this make sense?
+button: This makes sense — continue
+categories:
+  ad:
+    name: online advertising
+    description: Organizations often use {service} for online advertising.
+    question: Were you expecting an advertisement from this sender?
+  analytics:
+    name: website usage statistics
+    description: Organizations often use {service} for website usage statistics.
+    question: Were you expecting a link that measures visits from this sender?
+  cdn:
+    name: delivering website files
+    description: Organizations often use {service} for delivering website files.
+    question: Were you expecting a link to a website file from this sender?
+  consent-provider:
+    name: managing privacy choices
+    description: Organizations often use {service} for managing privacy choices.
+    question: Were you expecting a privacy request from this sender?
+  content:
+    name: publishing online content
+    description: Organizations often use {service} for publishing online content.
+    question: Were you expecting an article or media link from this sender?
+  customer-success:
+    name: customer support
+    description: Organizations often use {service} for customer support.
+    question: Were you expecting a support message from this sender?
+  hosting:
+    name: hosting websites
+    description: Organizations often use {service} for hosting websites.
+    question: Were you expecting a link to a hosted page from this sender?
+  marketing:
+    name: marketing campaigns
+    description: Organizations often use {service} for marketing campaigns.
+    question: Were you expecting a promotional offer from this sender?
+  other:
+    name: online services
+    description: Organizations often use {service} for online services.
+    question: Were you expecting a link to this service from this sender?
+  social:
+    name: social networking
+    description: Organizations often use {service} for social networking.
+    question: Were you expecting a social media post from this sender?
+  tag-manager:
+    name: managing website tracking tools
+    description: Organizations often use {service} for managing website tracking tools.
+    question: Were you expecting a tracking link from this sender?
+  utility:
+    name: online tools
+    description: Organizations often use {service} for online tools.
+    question: Were you expecting a link to this tool from this sender?
+  video:
+    name: sharing videos
+    description: Organizations often use {service} for sharing videos.
+    question: Were you expecting a video from this sender?
+  newsletter:
+    name: newsletters and announcements
+    description: Organizations often use {service} for newsletters and announcements.
+    question: Were you expecting a newsletter or announcement from this sender?
+  payment:
+    name: online payments
+    description: Organizations often use {service} for online payments.
+    question: Were you expecting a payment request from this sender?
+    caution: Check the recipient and amount before paying.
+  fundraising:
+    name: collecting donations
+    description: Organizations often use {service} for collecting donations.
+    question: Were you expecting a request for donations from this sender?
+    caution: Check the recipient and amount before paying.
+  events:
+    name: event registration
+    description: Organizations often use {service} for event registration.
+    question: Were you expecting an event invitation from this sender?
+  appointments:
+    name: booking appointments
+    description: Organizations often use {service} for booking appointments.
+    question: Were you expecting an appointment from this sender?
+  community:
+    name: community activities
+    description: Organizations often use {service} for community activities.
+    question: Were you expecting a community update from this sender?
+  meetings:
+    name: online meetings
+    description: Organizations often use {service} for online meetings.
+    question: Were you expecting a meeting invitation from this sender?
+  delivery:
+    name: tracking deliveries
+    description: Organizations often use {service} for tracking deliveries.
+    question: Were you expecting a shipment update from this sender?
+  documents:
+    name: sharing documents
+    description: Organizations often use {service} for sharing documents.
+    question: Were you expecting a document from this sender?
+  signatures:
+    name: electronic signatures
+    description: Organizations often use {service} for electronic signatures.
+    question: Were you expecting a request to sign a document from this sender?
+  surveys:
+    name: surveys and forms
+    description: Organizations often use {service} for surveys and forms.
+    question: Were you expecting a survey or form from this sender?
+  email-delivery:
+    name: sending email
+    description: Organizations often use {service} for sending email.
+    question: Were you expecting an email link from this sender?
+  shortener:
+    name: shortening links
+    description: Organizations often use {service} for shortening links.
+    question: Were you expecting a shortened link from this sender?

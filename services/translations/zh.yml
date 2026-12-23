@@ -1,0 +1,109 @@
+heading: 这个链接符合你的预期吗？
+button: 符合预期，继续
+categories:
+  ad:
+    name: 网络广告
+    description: 许多机构使用 {service} 提供以下服务：网络广告。
+    question: 你是否预期会收到这位发件人发来的广告？
+  analytics:
+    name: 网站访问统计
+    description: 许多机构使用 {service} 提供以下服务：网站访问统计。
+    question: 你是否预期会收到这位发件人发来的统计访问量的链接？
+  cdn:
+    name: 网站文件分发
+    description: 许多机构使用 {service} 提供以下服务：网站文件分发。
+    question: 你是否预期会收到这位发件人发来的网站文件？
+  consent-provider:
+    name: 隐私偏好管理
+    description: 许多机构使用 {service} 提供以下服务：隐私偏好管理。
+    question: 你是否预期会收到这位发件人发来的隐私设置请求？
+  content:
+    name: 内容发布
+    description: 许多机构使用 {service} 提供以下服务：内容发布。
+    question: 你是否预期会收到这位发件人发来的文章？
+  customer-success:
+    name: 客户支持
+    description: 许多机构使用 {service} 提供以下服务：客户支持。
+    question: 你是否预期会收到这位发件人发来的客服消息？
+  hosting:
+    name: 网站托管
+    description: 许多机构使用 {service} 提供以下服务：网站托管。
+    question: 你是否预期会收到这位发件人发来的网页？
+  marketing:
+    name: 营销推广
+    description: 许多机构使用 {service} 提供以下服务：营销推广。
+    question: 你是否预期会收到这位发件人发来的优惠信息？
+  other:
+    name: 在线服务
+    description: 许多机构使用 {service} 提供以下服务：在线服务。
+    question: 你是否预期会收到这位发件人发来的此服务的链接？
+  social:
+    name: 社交网络
+    description: 许多机构使用 {service} 提供以下服务：社交网络。
+    question: 你是否预期会收到这位发件人发来的社交媒体帖子？
+  tag-manager:
+    name: 网站跟踪工具管理
+    description: 许多机构使用 {service} 提供以下服务：网站跟踪工具管理。
+    question: 你是否预期会收到这位发件人发来的跟踪链接？
+  utility:
+    name: 在线工具
+    description: 许多机构使用 {service} 提供以下服务：在线工具。
+    question: 你是否预期会收到这位发件人发来的工具链接？
+  video:
+    name: 视频分享
+    description: 许多机构使用 {service} 提供以下服务：视频分享。
+    question: 你是否预期会收到这位发件人发来的视频？
+  newsletter:
+    name: 简报和公告
+    description: 许多机构使用 {service} 提供以下服务：简报和公告。
+    question: 你是否预期会收到这位发件人发来的简报或公告？
+  payment:
+    name: 在线支付
+    description: 许多机构使用 {service} 提供以下服务：在线支付。
+    question: 你是否预期会收到这位发件人发来的付款请求？
+    caution: 付款前请核对收款人和金额。
+  fundraising:
+    name: 募捐
+    description: 许多机构使用 {service} 提供以下服务：募捐。
+    question: 你是否预期会收到这位发件人发来的捐款请求？
+    caution: 付款前请核对收款人和金额。
+  events:
+    name: 活动报名
+    description: 许多机构使用 {service} 提供以下服务：活动报名。
+    question: 你是否预期会收到这位发件人发来的活动邀请？
+  appointments:
+    name: 预约
+    description: 许多机构使用 {service} 提供以下服务：预约。
+    question: 你是否预期会收到这位发件人发来的预约信息？
+  community:
+    name: 社区活动
+    description: 许多机构使用 {service} 提供以下服务：社区活动。
+    question: 你是否预期会收到这位发件人发来的社区消息？
+  meetings:
+    name: 在线会议
+    description: 许多机构使用 {service} 提供以下服务：在线会议。
+    question: 你是否预期会收到这位发件人发来的会议邀请？
+  delivery:
+    name: 物流跟踪
+    description: 许多机构使用 {service} 提供以下服务：物流跟踪。
+    question: 你是否预期会收到这位发件人发来的物流通知？
+  documents:
+    name: 文档共享
+    description: 许多机构使用 {service} 提供以下服务：文档共享。
+    question: 你是否预期会收到这位发件人发来的文档？
+  signatures:
+    name: 电子签名
+    description: 许多机构使用 {service} 提供以下服务：电子签名。
+    question: 你是否预期会收到这位发件人发来的签名请求？
+  surveys:
+    name: 调查和表单
+    description: 许多机构使用 {service} 提供以下服务：调查和表单。
+    question: 你是否预期会收到这位发件人发来的调查问卷？
+  email-delivery:
+    name: 邮件发送
+    description: 许多机构使用 {service} 提供以下服务：邮件发送。
+    question: 你是否预期会收到这位发件人发来的邮件链接？
+  shortener:
+    name: 短链接
+    description: 许多机构使用 {service} 提供以下服务：短链接。
+    question: 你是否预期会收到这位发件人发来的短链接？

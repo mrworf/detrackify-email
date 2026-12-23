@@ -1,0 +1,109 @@
+heading: Ce lien vous semble-t-il logique ?
+button: Cela me paraît logique — continuer
+categories:
+  ad:
+    name: la publicité en ligne
+    description: Les organisations utilisent souvent {service} pour la publicité en ligne.
+    question: Attendiez-vous une publicité de cet expéditeur ?
+  analytics:
+    name: les statistiques de visite
+    description: Les organisations utilisent souvent {service} pour les statistiques de visite.
+    question: Attendiez-vous un lien mesurant les visites de cet expéditeur ?
+  cdn:
+    name: la distribution de fichiers web
+    description: Les organisations utilisent souvent {service} pour la distribution de fichiers web.
+    question: Attendiez-vous un fichier web de cet expéditeur ?
+  consent-provider:
+    name: la gestion des préférences de confidentialité
+    description: Les organisations utilisent souvent {service} pour la gestion des préférences de confidentialité.
+    question: Attendiez-vous une demande de confidentialité de cet expéditeur ?
+  content:
+    name: la publication de contenus
+    description: Les organisations utilisent souvent {service} pour la publication de contenus.
+    question: Attendiez-vous une publication de cet expéditeur ?
+  customer-success:
+    name: le service client
+    description: Les organisations utilisent souvent {service} pour le service client.
+    question: Attendiez-vous un message d’assistance de cet expéditeur ?
+  hosting:
+    name: l’hébergement de sites
+    description: Les organisations utilisent souvent {service} pour l’hébergement de sites.
+    question: Attendiez-vous une page web de cet expéditeur ?
+  marketing:
+    name: les campagnes marketing
+    description: Les organisations utilisent souvent {service} pour les campagnes marketing.
+    question: Attendiez-vous une offre de cet expéditeur ?
+  other:
+    name: les services en ligne
+    description: Les organisations utilisent souvent {service} pour les services en ligne.
+    question: Attendiez-vous un lien vers ce service de cet expéditeur ?
+  social:
+    name: les réseaux sociaux
+    description: Les organisations utilisent souvent {service} pour les réseaux sociaux.
+    question: Attendiez-vous une publication sur un réseau social de cet expéditeur ?
+  tag-manager:
+    name: la gestion des outils de suivi
+    description: Les organisations utilisent souvent {service} pour la gestion des outils de suivi.
+    question: Attendiez-vous un lien de suivi de cet expéditeur ?
+  utility:
+    name: les outils en ligne
+    description: Les organisations utilisent souvent {service} pour les outils en ligne.
+    question: Attendiez-vous cet outil de cet expéditeur ?
+  video:
+    name: le partage de vidéos
+    description: Les organisations utilisent souvent {service} pour le partage de vidéos.
+    question: Attendiez-vous une vidéo de cet expéditeur ?
+  newsletter:
+    name: les lettres d’information et annonces
+    description: Les organisations utilisent souvent {service} pour les lettres d’information et annonces.
+    question: Attendiez-vous une lettre d’information de cet expéditeur ?
+  payment:
+    name: les paiements en ligne
+    description: Les organisations utilisent souvent {service} pour les paiements en ligne.
+    question: Attendiez-vous une demande de paiement de cet expéditeur ?
+    caution: Vérifiez le bénéficiaire et le montant avant de payer.
+  fundraising:
+    name: les collectes de dons
+    description: Les organisations utilisent souvent {service} pour les collectes de dons.
+    question: Attendiez-vous un appel aux dons de cet expéditeur ?
+    caution: Vérifiez le bénéficiaire et le montant avant de payer.
+  events:
+    name: les inscriptions aux événements
+    description: Les organisations utilisent souvent {service} pour les inscriptions aux événements.
+    question: Attendiez-vous une invitation à un événement de cet expéditeur ?
+  appointments:
+    name: la prise de rendez-vous
+    description: Les organisations utilisent souvent {service} pour la prise de rendez-vous.
+    question: Attendiez-vous un rendez-vous de cet expéditeur ?
+  community:
+    name: les activités associatives
+    description: Les organisations utilisent souvent {service} pour les activités associatives.
+    question: Attendiez-vous des nouvelles de votre association de cet expéditeur ?
+  meetings:
+    name: les réunions en ligne
+    description: Les organisations utilisent souvent {service} pour les réunions en ligne.
+    question: Attendiez-vous une invitation à une réunion de cet expéditeur ?
+  delivery:
+    name: le suivi de colis
+    description: Les organisations utilisent souvent {service} pour le suivi de colis.
+    question: Attendiez-vous un suivi de colis de cet expéditeur ?
+  documents:
+    name: le partage de documents
+    description: Les organisations utilisent souvent {service} pour le partage de documents.
+    question: Attendiez-vous un document de cet expéditeur ?
+  signatures:
+    name: les signatures électroniques
+    description: Les organisations utilisent souvent {service} pour les signatures électroniques.
+    question: Attendiez-vous une demande de signature de cet expéditeur ?
+  surveys:
+    name: les sondages et formulaires
+    description: Les organisations utilisent souvent {service} pour les sondages et formulaires.
+    question: Attendiez-vous un sondage de cet expéditeur ?
+  email-delivery:
+    name: l’envoi de courriels
+    description: Les organisations utilisent souvent {service} pour l’envoi de courriels.
+    question: Attendiez-vous un lien par courriel de cet expéditeur ?
+  shortener:
+    name: les liens raccourcis
+    description: Les organisations utilisent souvent {service} pour les liens raccourcis.
+    question: Attendiez-vous un lien raccourci de cet expéditeur ?

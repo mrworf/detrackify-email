@@ -1,0 +1,109 @@
+heading: Verkar det här rimligt?
+button: Det verkar rimligt — fortsätt
+categories:
+  ad:
+    name: annonser på nätet
+    description: Organisationer använder ofta {service} för annonser på nätet.
+    question: Väntade du dig en annons från den här avsändaren?
+  analytics:
+    name: besöksstatistik
+    description: Organisationer använder ofta {service} för besöksstatistik.
+    question: Väntade du dig en länk som mäter besök från den här avsändaren?
+  cdn:
+    name: leverans av webbfiler
+    description: Organisationer använder ofta {service} för leverans av webbfiler.
+    question: Väntade du dig en webbfil från den här avsändaren?
+  consent-provider:
+    name: integritetsinställningar
+    description: Organisationer använder ofta {service} för integritetsinställningar.
+    question: Väntade du dig en fråga om integritet från den här avsändaren?
+  content:
+    name: publicering av innehåll
+    description: Organisationer använder ofta {service} för publicering av innehåll.
+    question: Väntade du dig ett inlägg från den här avsändaren?
+  customer-success:
+    name: kundsupport
+    description: Organisationer använder ofta {service} för kundsupport.
+    question: Väntade du dig ett supportmeddelande från den här avsändaren?
+  hosting:
+    name: webbhotell
+    description: Organisationer använder ofta {service} för webbhotell.
+    question: Väntade du dig en webbsida från den här avsändaren?
+  marketing:
+    name: marknadsföring
+    description: Organisationer använder ofta {service} för marknadsföring.
+    question: Väntade du dig ett erbjudande från den här avsändaren?
+  other:
+    name: onlinetjänster
+    description: Organisationer använder ofta {service} för onlinetjänster.
+    question: Väntade du dig en länk till tjänsten från den här avsändaren?
+  social:
+    name: sociala medier
+    description: Organisationer använder ofta {service} för sociala medier.
+    question: Väntade du dig ett inlägg på sociala medier från den här avsändaren?
+  tag-manager:
+    name: hantering av spårningsverktyg
+    description: Organisationer använder ofta {service} för hantering av spårningsverktyg.
+    question: Väntade du dig en spårningslänk från den här avsändaren?
+  utility:
+    name: webbverktyg
+    description: Organisationer använder ofta {service} för webbverktyg.
+    question: Väntade du dig ett webbverktyg från den här avsändaren?
+  video:
+    name: videodelning
+    description: Organisationer använder ofta {service} för videodelning.
+    question: Väntade du dig en video från den här avsändaren?
+  newsletter:
+    name: nyhetsbrev och meddelanden
+    description: Organisationer använder ofta {service} för nyhetsbrev och meddelanden.
+    question: Väntade du dig ett nyhetsbrev från den här avsändaren?
+  payment:
+    name: betalningar på nätet
+    description: Organisationer använder ofta {service} för betalningar på nätet.
+    question: Väntade du dig en betalningsbegäran från den här avsändaren?
+    caution: Kontrollera mottagare och belopp innan du betalar.
+  fundraising:
+    name: insamlingar
+    description: Organisationer använder ofta {service} för insamlingar.
+    question: Väntade du dig en insamling från den här avsändaren?
+    caution: Kontrollera mottagare och belopp innan du betalar.
+  events:
+    name: evenemangsanmälningar
+    description: Organisationer använder ofta {service} för evenemangsanmälningar.
+    question: Väntade du dig en inbjudan till ett evenemang från den här avsändaren?
+  appointments:
+    name: tidsbokning
+    description: Organisationer använder ofta {service} för tidsbokning.
+    question: Väntade du dig en bokning från den här avsändaren?
+  community:
+    name: föreningsaktiviteter
+    description: Organisationer använder ofta {service} för föreningsaktiviteter.
+    question: Väntade du dig föreningsnyheter från den här avsändaren?
+  meetings:
+    name: webbmöten
+    description: Organisationer använder ofta {service} för webbmöten.
+    question: Väntade du dig en mötesinbjudan från den här avsändaren?
+  delivery:
+    name: paketspårning
+    description: Organisationer använder ofta {service} för paketspårning.
+    question: Väntade du dig en leveransavisering från den här avsändaren?
+  documents:
+    name: dokumentdelning
+    description: Organisationer använder ofta {service} för dokumentdelning.
+    question: Väntade du dig ett dokument från den här avsändaren?
+  signatures:
+    name: elektroniska underskrifter
+    description: Organisationer använder ofta {service} för elektroniska underskrifter.
+    question: Väntade du dig en begäran om underskrift från den här avsändaren?
+  surveys:
+    name: enkäter och formulär
+    description: Organisationer använder ofta {service} för enkäter och formulär.
+    question: Väntade du dig en enkät från den här avsändaren?
+  email-delivery:
+    name: e-postutskick
+    description: Organisationer använder ofta {service} för e-postutskick.
+    question: Väntade du dig en e-postlänk från den här avsändaren?
+  shortener:
+    name: länkförkortning
+    description: Organisationer använder ofta {service} för länkförkortning.
+    question: Väntade du dig en kortlänk från den här avsändaren?
