@@ -47,8 +47,10 @@ class ResolveCache:
                 return None
             return entry
 
-    def set(self, key, url, title='', warning=None, block_reason=None):
+    def set(self, key, url, title='', warning=None, block_reason=None, verified_status=None):
         entry = {'url': url, 'title': title or '', 'ts': time.time()}
+        if verified_status is not None:
+            entry['verified_status'] = verified_status
         if warning:
             entry['warning'] = warning
         if block_reason:

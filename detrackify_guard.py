@@ -271,7 +271,8 @@ class GuardServer:
                             title = page.title.string.strip()
                     except (TypeError, ValueError):
                         pass
-                return url, title
+                status = response.status_code if verify and url.startswith('https://') else None
+                return url, title, status if type(status) is int else None
             finally:
                 response.close()
         finally:
@@ -293,6 +294,7 @@ class GuardServer:
         b64_sha = SharedUtils.generate_hash(data, '')
         key = SharedUtils.generate_hash('public-v1:' + data + b64_sha, '')
         entry = self.cache.get(key) if self.cache else None
+        verified_status = None
         resolution_warning = None
         unverified_url = None
         
@@ -323,6 +325,7 @@ class GuardServer:
                 entry = None  # Do not reuse a result whose address cannot be confirmed.
         if entry:
             url = entry['url']
+            verified_status = entry.get('verified_status')
             title = entry.get('title', '')
             resolution_warning = entry.get('warning')  # Retrieve warning from cache
         else:
@@ -331,7 +334,7 @@ class GuardServer:
             url = target
             title = ''
             try:
-                url, title = self._fetch_destination(target)
+                url, title, verified_status = self._fetch_destination(target)
             except InvalidAddress:
                 return jsonify(block='invalid_address', domains_match=False)
             except requests.exceptions.SSLError:
@@ -340,7 +343,7 @@ class GuardServer:
                 # The only selectable URL after a certificate failure is the original.
                 if self.cfg.tls_mode == 'lenient' and 'ssl_certificate' not in self.deny_on_warnings:
                     try:
-                        preview, _ = self._fetch_destination(target, verify=False)
+                        preview, _, _ = self._fetch_destination(target, verify=False)
                         check_destination(preview)
                         if self.blocklist.is_url_blacklisted(preview):
                             return jsonify(block='blacklisted', domains_match=False,
@@ -458,8 +461,14 @@ class GuardServer:
         
         if unverified_url and not block_reason:
             response_data['unverified_url'] = unverified_url
+        if (self.services and sender_domain and not domains_match and not info.get('block')
+                and not block_reason and not resolution_warning and not unverified_url
+                and type(verified_status) is int and 200 <= verified_status < 300):
+            service = self.services.match(url)
+            if service:
+                response_data['known_service'] = service
         if self.cache and entry is None and not (resolution_warning or '').startswith('ssl_certificate:'):
-            self.cache.set(key, url, title, resolution_warning, block_reason)
+            self.cache.set(key, url, title, resolution_warning, block_reason, verified_status)
         return jsonify(response_data), 200
 
     def go(self):
@@ -568,6 +577,9 @@ class GuardServer:
             'deny_on_warnings': self.deny_on_warnings,
             'auto_redirect': self.auto_redirect,
         }
+        if self.services:
+            lang = template.removesuffix('.html').removeprefix('guard_warning_')
+            context['service_strings'] = self.services.text.get(lang, self.services.text['en'])
         return render_template(template, **context)
 
 

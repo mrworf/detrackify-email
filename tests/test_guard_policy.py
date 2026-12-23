@@ -157,9 +157,37 @@ def test_lenient_preview_respects_destination_policy(guard):
     guard.deny_on_warnings = []
     blocked = 'https://blocked.example/'
     with patch.object(guard, '_fetch_destination', side_effect=[
-            requests.exceptions.SSLError(), (blocked, '')]), patch.object(
+            requests.exceptions.SSLError(), (blocked, '', None)]), patch.object(
                 guard.blocklist, 'is_url_blacklisted', side_effect=lambda url: url == blocked):
         result = guard.app.test_client().post('/guard/resolve', json=link(guard)).get_json()
     assert result['block'] == 'blacklisted'
     assert 'hash' not in result and 'unverified_url' not in result
     assert not guard.cache.data
+
+
+def test_service_requires_verified_final_mismatch(guard, public_dns):
+    from services.registry import Registry
+    guard.services = Registry()
+    client = guard.app.test_client()
+    target = 'https://buy.stripe.com/pay'
+
+    def resolve(entry, **info):
+        with patch.object(guard.cache, 'get', return_value=entry):
+            return client.post('/guard/resolve', json=link(guard, **info)).get_json()
+
+    success = dict(url=target, verified_status=200)
+    sender = dict(domain='church.example')
+    assert resolve(success, **sender)['known_service']['name'] == 'Stripe'
+    for entry in [dict(url=target), dict(success, verified_status=404),
+                  dict(success, url='https://unknown.example'),
+                  dict(success, warning='connection_error:failed')]:
+        assert 'known_service' not in resolve(entry, **sender)
+    for info in [{}, dict(domain='stripe.com'), dict(sender, block='phishy'),
+                 dict(sender, block='blacklisted')]:
+        assert 'known_service' not in resolve(success, **info)
+    with patch('detrackify_guard.requests.Session') as session:
+        response = session.return_value.head.return_value
+        response.status_code = 200
+        response.url = target
+        assert resolve(None, **sender)['known_service']['hostname'] == 'buy.stripe.com'
+        assert next(iter(guard.cache.data.values()))['verified_status'] == 200
