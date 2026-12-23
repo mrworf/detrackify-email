@@ -1,0 +1,30 @@
+# Optional Guard overrides. Mount this file separately from the main config.
+categories:
+  payment: {enabled: false}
+  documents: {enabled: true}
+  school:
+    enabled: true
+    translations:
+      en:
+        name: School communications
+        description: Schools use {service} to communicate with families.
+        question: Were you expecting a message from your school?
+      sv:
+        name: Skolinformation
+        description: Skolor använder {service} för att kommunicera med familjer.
+        question: Väntade du dig ett meddelande från skolan?
+
+services:
+  stripe: {enabled: true}
+  mailchimp: {enabled: false}
+  local-church:
+    name: Community Church
+    category: community
+    domains: [events.communitychurch.example]
+  school-portal:
+    name: School Portal
+    category: school
+    domains: [portal.school.example]
+
+exclude:
+  - unwanted.example.org

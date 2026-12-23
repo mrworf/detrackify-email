@@ -31,6 +31,8 @@
 - **Multi-language Support**: Warning pages in 8 languages
 - **Privacy Mode**: Optional logging disable for sensitive environments
 
+**Optional [known services](GUARD_SERVER.md#known-services)** add an amber confirmation for recognized destinations. This feature is off by default and requires HEAD or GET resolution.
+
 ## Quick Start
 
 For a new installation, generate a shared secret once with `openssl rand -hex 32`. Store it privately and set `GUARD_SALT` to that same value in each shell running the commands below. Reuse it across restarts. For an existing installation, keep your current private secret.

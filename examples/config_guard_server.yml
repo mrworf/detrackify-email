@@ -31,6 +31,8 @@ guard_server:
   # Link resolution settings
   tls_mode: "strict"  # lenient permits an unverified preview only
   resolve: "head"  # 'head', 'get', or null to disable
+  known_services: false  # Requires head or get when enabled
+  # known_services_file: /etc/detrackify/services.yml
   resolve_cache_file: "cache/resolve_cache.json"  # Path to cache file
   resolve_cache_days: 30  # Days to keep cache entries
   resolve_cache_max: 4096  # Maximum number of cached entries

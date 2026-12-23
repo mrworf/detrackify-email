@@ -585,4 +585,15 @@ For issues and questions:
 - Check the [main README](../README.md) for general information
 - Review [GUARD_SERVER.md](../GUARD_SERVER.md) for detailed server configuration
 - Check the [examples](../examples/) directory for configuration samples
-- Open an issue on GitHub for bugs or feature requests 
+- Open an issue on GitHub for bugs or feature requests
+
+### Optional known services
+
+The Guard image bundles the [service registry](GUARD_SERVER.md#known-services).
+With environment-based configuration, set both `KNOWN_SERVICES=true` and
+`RESOLVE=head` or `RESOLVE=get`. With mounted YAML, set `guard_server.known_services`
+and `guard_server.resolve` in that file. Guard refuses to start if resolution
+is disabled. To use local overrides, mount a readable file with
+`-v "$HOME/.config/detrackify/services.yml:/etc/detrackify/services.yml:ro"`
+and set `KNOWN_SERVICES_FILE` or `guard_server.known_services_file` to the
+container path. Restart Guard after changes.

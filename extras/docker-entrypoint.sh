@@ -97,6 +97,15 @@ else
         ARGS+=("--user-agent" "$USER_AGENT")
     fi
     
+    if [ -z "$CONFIG_PATH" ]; then
+        case "${KNOWN_SERVICES,,}" in
+            true|1|yes|on) ARGS+=("--known-services") ;;
+        esac
+        if [ -n "$KNOWN_SERVICES_FILE" ]; then
+            ARGS+=("--known-services-file" "$KNOWN_SERVICES_FILE")
+        fi
+    fi
+
     # Handle multiple strip-param-prefix values
     if [ -n "$STRIP_PARAM_PREFIX" ]; then
         # Split by comma or space

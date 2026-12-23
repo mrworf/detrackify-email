@@ -10,6 +10,7 @@ COPY detrackify_guard.py .
 COPY wsgi.py .
 COPY gunicorn.conf.py .
 COPY guard/ ./guard/
+COPY services/ ./services/
 COPY common/ ./common/
 COPY extras/docker-entrypoint.sh .
 COPY templates/ ./templates/

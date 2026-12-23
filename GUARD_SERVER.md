@@ -830,3 +830,91 @@ docker-compose build --no-cache
 docker-compose up -d
 ```
 
+
+## Known services
+
+Guard can show an amber confirmation button when the sender and final destination
+differ. It explains the service's usual purpose and asks whether the recipient
+expected that interaction. Anyone may be able to use a recognized service.
+Review the sender and destination before continuing.
+
+```yaml
+guard_server:
+  resolve: head
+  known_services: true
+  # known_services_file: /etc/detrackify/services.yml
+```
+
+The default is off. Use `--known-services` with `--resolve head` or
+`--resolve get`, or set `KNOWN_SERVICES=true` and `RESOLVE=head` or `get`.
+Enabling this feature without resolution prevents startup. An optional local YAML
+path can be provided via `--known-services-file` or `KNOWN_SERVICES_FILE`.
+Validate the configuration with `python detrackify_config.py --validate config.yml`.
+Restart Guard after changing configuration or updating the database.
+
+Resolution contacts the linked site and can trigger tracking. Service matching
+itself runs locally. Only a verified HTTPS 2xx final response on the standard
+port qualifies. Cached responses need the same evidence, so older cached links
+keep their usual warning until refreshed. A failed HEAD check does not trigger
+a GET retry. Choosing the original URL removes the service explanation.
+
+The amber button keeps the warning delay and requires a click, even with
+`auto_redirect` enabled. The usual matching-domain, phishing, certificate,
+blocklist and administrative decisions still apply.
+
+### Local service settings
+
+Start with [the example override](examples/known_services.yml). The
+[built-in categories](services/categories.yml) list all IDs and defaults.
+The first eight enabled categories cover newsletters, payments, fundraising,
+events, appointments, community groups, meetings and deliveries. The broader
+upstream categories are opt-in. Review their patterns before enabling them.
+
+Settings are applied over the bundled snapshot, followed by the
+[maintainer overrides](services/overrides.yml), then local changes. Use the
+maintainer key for a named override or the lowercase upstream name with runs
+of punctuation and spaces replaced by a hyphen. For a new ID, provide a name,
+category and domains. Use `source` with the exact upstream name to replace an
+existing provider under a different ID.
+
+* A service's explicit `enabled` overrides its category. Global and service
+  exclusions always win. Exclusions apply to the host across the registry.
+* A supplied `domains` list replaces all earlier patterns for that provider.
+  Exact hosts take precedence, followed by the longest matching wildcard.
+  `*.example.org` only matches subdomains. Use a separate entry for the apex.
+  IP addresses, shared public suffixes and conflicting owners are rejected
+  in overrides. Shared suffixes found upstream are skipped.
+* Custom categories require English text. Other languages fall back to that
+  English text. Use exactly one `{service}` in each description. Optional
+  `caution` text appears above the question. All fields are plain text.
+* An unreadable or invalid registry prevents startup when enabled. Remove
+  the optional override setting to restore bundled rules, or disable
+  `known_services` to restore standard warnings.
+
+### Updating the inventory
+
+The snapshot comes from the [Third Party Web npm package](https://www.npmjs.com/package/third-party-web)
+under its [MIT license](services/LICENSE.third-party-web). Its classifications
+describe web technologies, so maintain separate email-specific overrides.
+Check the provider's published destination domains and avoid tracking,
+shared infrastructure and forwarding hosts when adding a service.
+
+Run `python -m services.update --dry-run` from the repository root with
+Guard dependencies installed. Omit `--dry-run` to regenerate only the snapshot.
+The updater checks the package integrity, reads the JSON member without
+installing the package, and stops on unexpected bulk removals.
+
+The GitHub workflow runs Mondays at 04:17 UTC once present on the default
+branch. It compares against `develop`. Manual dispatch defaults to a dry run.
+Allow GitHub Actions to create pull requests in repository settings. Review
+the workflow summary and the PR from `automation/known-services`, approve
+CI runs if prompted, and review new wildcards, ownership changes, removed
+domains and affected overrides before merging. The bot refreshes its branch,
+so keep manual changes on separate branches. A registry conflict must be
+resolved before publishing. No automatic merge or runtime download occurs.
+
+New upstream categories appear in the review report and remain disabled.
+To support one, add its ID and default in `services/categories.yml` and
+supply a name, description and question in each of the eight translation files.
+Run `pytest -q` and the Guard UI tests. Merging to develop triggers the usual
+development image build. Revert a snapshot update to roll back its inventory.
