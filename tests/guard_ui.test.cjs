@@ -44,3 +44,17 @@ test('blocked destinations use the localized address explanation', () => {
   context.showBlocked('blocked-state', 'invalid_address', {invalid_address: 'Non-public address'});
   assert.equal(message.textContent, 'Non-public address');
 });
+
+test('service context is bound to the selected verified host and stays unsafe', () => {
+  const data = {url: 'https://buy.stripe.com/', hash: 'a', domains_match: false,
+    known_service: {name: 'Stripe', category: 'payment', hostname: 'buy.stripe.com'}};
+  const copy = {categories: {payment: {description: 'Pay with {service}', question: 'Expected?'}}};
+  assert.match(guard.serviceContext(data, '', false, copy).description, /Stripe/);
+  assert.equal(guard.safeToContinue(data), false);
+  assert.equal(guard.serviceContext(data, '', true, copy), null);
+  assert.equal(guard.serviceContext(data, 'phishy', false, copy), null);
+  for (const change of [{domains_match: true}, {warning: 'ssl_certificate:error'},
+      {url: 'https://different.example'}, {block: 'blacklisted'}]) {
+    assert.equal(guard.serviceContext({...data, ...change}, '', false, copy), null);
+  }
+});

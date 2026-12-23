@@ -414,14 +414,44 @@ function handleTechnicalDetailsVisibility(opts, data, reason) {
    BUTTON & PROGRESS BAR FUNCTIONS
    ============================================== */
 
-function setupButtonCore(isSafe, jsStrings, immediate) {
+function serviceContext(data, reason, original, strings) {
+  const service = data.known_service;
+  if (!strings || !service || original || data.domains_match !== false || reason ||
+      data.block || data.warning || data.unverified_url || !data.hash ||
+      !data.url?.startsWith('https://') ||
+      extractDomainFromUrl(data.url)?.replace(/\.$/, '') !== service.hostname) return null;
+  const copy = strings.categories[service.category];
+  if (!copy?.description || !copy.question) return null;
+  return {heading: strings.heading, button: strings.button, question: copy.question,
+    description: copy.description.replace('{service}', () => '\u2068' + service.name + '\u2069'),
+    caution: copy.caution || ''};
+}
+
+function renderService(context) {
+  const panel = document.getElementById('service-context');
+  if (!panel) return;
+  const title = document.querySelector('#unsafe-state h1');
+  if (!title) return;
+  if (!title.dataset.initial) title.dataset.initial = title.textContent;
+  title.textContent = context ? context.heading : title.dataset.initial;
+  panel.hidden = !context;
+  document.querySelector('.mobile-summary .exit-hint').hidden = Boolean(context);
+  for (const field of ['description', 'question', 'caution']) {
+    const el = panel.querySelector('.service-' + field);
+    el.textContent = context ? context[field] : '';
+    el.hidden = !el.textContent;
+  }
+}
+
+function setupButtonCore(isSafe, jsStrings, immediate, context = null) {
+  const color = context ? 'cont-service' : (isSafe ? 'cont-safe' : 'cont-unsafe');
   jsStrings = jsStrings || {};
   const button = document.getElementById('cont');
   const buttonText = document.getElementById('button-text');
   const redirectingText = document.getElementById('redirecting-text');
   
   if (buttonText) {
-    buttonText.textContent = isSafe ?
+    buttonText.textContent = context ? context.button : isSafe ?
       (jsStrings.button_continue_safe || 'Go to website') :
       (jsStrings.button_continue || 'Continue anyway (not recommended)');
   }
@@ -433,7 +463,7 @@ function setupButtonCore(isSafe, jsStrings, immediate) {
   
   if (button) {
     cancelAnimationFrame(button.progressFrame);
-    button.classList.remove('cont-safe', 'cont-unsafe');
+    button.classList.remove('cont-safe', 'cont-unsafe', 'cont-service');
     button.style.display = '';
     button.disabled = !immediate;
     if (immediate) {
@@ -442,9 +472,9 @@ function setupButtonCore(isSafe, jsStrings, immediate) {
         progressBar.style.display = 'none';
         progressBar.style.width = '0%';
       }
-      button.classList.add(isSafe ? 'cont-safe' : 'cont-unsafe');
+      button.classList.add(color);
     } else {
-      startProgressBar((window.guardOpts && window.guardOpts.timeout_ms) || 2000, isSafe);
+      startProgressBar((window.guardOpts && window.guardOpts.timeout_ms) || 2000, color);
     }
     button.onclick = function() {
       button.style.display = 'none';
@@ -463,7 +493,7 @@ function setupButtonImmediate(isSafe, jsStrings) {
 }
 
 // Progress bar function
-function startProgressBar(duration, isSafe) {
+function startProgressBar(duration, color) {
   var button = document.getElementById('cont');
   var progressBar = document.getElementById('button-progress');
 
@@ -483,8 +513,8 @@ function startProgressBar(duration, isSafe) {
       } else {
         button.disabled = false;
         progressBar.style.display = 'none';
-        if (isSafe !== undefined && button) {
-          button.classList.add(isSafe ? 'cont-safe' : 'cont-unsafe');
+        if (color && button) {
+          button.classList.add(color);
         }
       }
     };
@@ -635,7 +665,9 @@ function handleResolveMode(opts, warningDefinitions) {
             if (mismatch) mismatch.hidden = true;
           }
         }
-        setupButtonCore(target.safe, s, target.safe);
+        const context = serviceContext(data, blockReason, original, templateData.services);
+        renderService(context);
+        setupButtonCore(target.safe, s, target.safe, context);
       }
       renderChoice(false, false);
       if (choice && data.original_url && data.original_hash) {

@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Detrackify Guard</title>
 <link rel="stylesheet" href="/guard/common.css">
-<script src="/guard/common.js?v=4"></script>
+<script src="/guard/common.js?v=5"></script>
 <script src="/guard/opts.js"></script>
 
 <!-- All common styles are now in common.css -->
@@ -272,6 +272,7 @@ const JS_STRINGS = {
 
 document.addEventListener('DOMContentLoaded', function () {
   const templateData = {
+    services: {{ service_strings | default(none) | tojson }},
     url: {{ url | default("", true) | tojson }},
     sender_email: {{ sender_email | default("", true) | tojson }},
     sender_display: {{ sender_display | default("", true) | tojson }},

@@ -22,3 +22,11 @@
   <p class="exit-hint">{{ exit_hint }}</p>
 </section>
 <p class="selected-original" dir="auto" role="status" hidden></p>
+{% if service_strings %}
+<section id="service-context" hidden>
+  <p class="service-description"></p>
+  <p class="service-caution"></p>
+  <p class="service-question"></p>
+  <p class="exit-hint">{{ exit_hint }}</p>
+</section>
+{% endif %}

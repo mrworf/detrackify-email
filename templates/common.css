@@ -719,3 +719,18 @@ body {
     }
     .button-progress { transition: none; }
 }
+
+/* Additional context for an explicitly confirmed mismatch. */
+#cont.cont-service {
+    background: #ffbf47;
+    border-color: #995100;
+    color: #302000;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    height: auto;
+    min-height: 48px;
+}
+#cont.cont-service:hover { background: #f5ac20; }
+#service-context { overflow-wrap: anywhere; }
+#service-context p { margin: 12px 0; }
+#service-context .service-question { font-weight: 700; }
