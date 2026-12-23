@@ -54,6 +54,11 @@ class GuardServer:
 
     def __init__(self, config: GuardConfig):
         validate_guard_salt(config.salt)
+        config.validate_services()
+        self.services = None
+        if config.known_services:
+            from services.registry import Registry
+            self.services = Registry(config.known_services_file)
         self.cfg = config
         self.app = Flask(__name__, template_folder=config.template_dir)
         # Force template reloading in development
@@ -602,6 +607,9 @@ def main():
                         help='Path to blacklist YAML file (default: blacklist.yml)')
     parser.add_argument('--deny-on-warnings', action='append', default=None,
                         help='Deny access for specific warnings (e.g., ssl_certificate, connection_error)')
+    parser.add_argument('--known-services', action='store_true',
+                        help='Show service context for resolved links (requires --resolve)')
+    parser.add_argument('--known-services-file', help='Local known services override YAML')
     parser.add_argument('--auto-redirect', action='store_true',
                         help='Automatically redirect if resolved link matches sender domain')
     args = parser.parse_args()
@@ -614,11 +622,11 @@ def main():
         # Create configuration from YAML file and command line arguments
         config = GuardConfig.from_args(args, args.config)
         config.validate()
+        server = GuardServer(config)
     except Exception as e:
         logging.error("Configuration error: %s", e)
         return 1
 
-    server = GuardServer(config)
     if config.debug:
         server.app.config['DEBUG'] = True
         server.app.config['TEMPLATES_AUTO_RELOAD'] = True
@@ -632,4 +640,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    raise SystemExit(main())

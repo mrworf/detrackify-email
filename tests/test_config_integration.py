@@ -31,6 +31,8 @@ def create_mock_args(**kwargs):
     args.resources_dir = kwargs.get('resources_dir', None)
     args.timeout = kwargs.get('timeout', None)
     args.privacy = kwargs.get('privacy', False)
+    args.known_services = kwargs.get('known_services', False)
+    args.known_services_file = kwargs.get('known_services_file', None)
     args.resolve = kwargs.get('resolve', None)
     args.resolve_cache_file = kwargs.get('resolve_cache_file', None)
     args.resolve_cache_days = kwargs.get('resolve_cache_days', None)

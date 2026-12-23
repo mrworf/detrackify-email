@@ -52,6 +52,17 @@ class GuardConfig:
 
     # TLS certificate failure handling during resolution
     tls_mode: str = 'strict'
+    known_services: bool = False
+    known_services_file: Optional[str] = None
+
+    def validate_services(self):
+        if type(self.known_services) is not bool:
+            raise ValueError('known_services must be a boolean')
+        if self.known_services and self.resolve not in ('head', 'get'):
+            raise ValueError('Known services requires URL resolution. Enable --resolve head '
+                             'or --resolve get, or disable known services.')
+        if self.known_services_file is not None and not isinstance(self.known_services_file, str):
+            raise ValueError('known_services_file must be a path')
 
     @classmethod
     def from_yaml(cls, config_path: str) -> 'GuardConfig':
@@ -86,6 +97,8 @@ class GuardConfig:
                 domain_aliases_file=domain_aliases_file,
                 blacklist_file=blacklist_file,
                 deny_on_warnings=guard_settings.get('deny_on_warnings', []),
+                known_services=guard_settings.get('known_services', False),
+                known_services_file=guard_settings.get('known_services_file'),
                 auto_redirect=guard_settings.get('auto_redirect', False),
             )
         except FileNotFoundError:
@@ -139,6 +152,8 @@ class GuardConfig:
             domain_aliases_file=os.getenv('DOMAIN_ALIASES_FILE', 'domain_aliases.yml'),
             blacklist_file=os.getenv('BLACKLIST_FILE', 'blacklist.yml'),
             deny_on_warnings=get_env_list('DENY_ON_WARNINGS'),
+            known_services=get_env_bool('KNOWN_SERVICES', False),
+            known_services_file=os.getenv('KNOWN_SERVICES_FILE'),
             auto_redirect=get_env_bool('AUTO_REDIRECT', False),
         )
 
@@ -196,6 +211,10 @@ class GuardConfig:
             config.blacklist_file = args.blacklist_file
         if args.deny_on_warnings is not None:
             config.deny_on_warnings = args.deny_on_warnings
+        if getattr(args, 'known_services', False):
+            config.known_services = True
+        if getattr(args, 'known_services_file', None) is not None:
+            config.known_services_file = args.known_services_file
         if getattr(args, 'auto_redirect', False):
             config.auto_redirect = True
 
@@ -207,6 +226,7 @@ class GuardConfig:
 
     def validate(self) -> None:
         """Validate configuration values."""
+        self.validate_services()
         validate_guard_salt(self.salt)
         if len(self.salt.strip()) < 8:
             logging.warning("Guard uses a short salt. Configure a private random secret.")
@@ -256,5 +276,7 @@ class GuardConfig:
             'blacklist_file': self.blacklist_file,
             'deny_on_warnings': self.deny_on_warnings,
             'auto_redirect': self.auto_redirect,
+            'known_services': self.known_services,
+            'known_services_file': self.known_services_file,
         }
 

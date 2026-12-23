@@ -21,6 +21,13 @@ def validate_config(path: str) -> int:
         mode = (email.get('guard') or {}).get('link', 'off')
         if guard or mode != 'off':
             validate_guard_salt(common.get('salt'))
+        if 'known_services' in guard or 'known_services_file' in guard:
+            from guard.config import GuardConfig
+            config = GuardConfig.from_yaml(path)
+            config.validate_services()
+            if config.known_services:
+                from services.registry import Registry
+                Registry(config.known_services_file)
         logging.info("Validation OK")
         return 0
     except Exception as e:
