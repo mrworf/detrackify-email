@@ -1,0 +1,96 @@
+name: Refresh known services
+on:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Report changes without opening a pull request
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+concurrency:
+  group: known-services-update
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.refresh.outputs.changed }}
+      base: ${{ steps.refresh.outputs.base }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: develop
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install PyYAML idna publicsuffixlist
+      - id: refresh
+        run: |
+          python -m services.update --report report.md
+          if git diff --quiet -- services/sources.json; then
+            echo 'Already current' >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          echo "base=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+          cp services/sources.json sources.json
+      - uses: actions/upload-artifact@v4
+        if: steps.refresh.outputs.changed == 'true'
+        with:
+          name: snapshot
+          path: |
+            sources.json
+            report.md
+
+  propose:
+    needs: check
+    if: needs.check.outputs.changed == 'true' && !inputs.dry_run
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.check.outputs.base }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: snapshot
+          path: candidate
+      - name: Propose the generated snapshot
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          branch=automation/known-services
+          cp candidate/sources.json services/sources.json
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- services/sources.json
+          git commit -m 'Refresh Third Party Web service inventory'
+          previous=$(git ls-remote origin "refs/heads/$branch" | cut -f1)
+          if [ -n "$previous" ]; then
+            git fetch origin "$branch"
+            if [ "$(git rev-parse FETCH_HEAD:services/sources.json)" = "$(git rev-parse HEAD:services/sources.json)" ]; then
+              echo 'Snapshot already proposed'
+              exit 0
+            fi
+            if [ "$(git log -1 --format=%ae FETCH_HEAD)" != '41898282+github-actions[bot]@users.noreply.github.com' ]; then
+              echo 'Update branch has manual edits, review before refreshing'
+              exit 1
+            fi
+          fi
+          git push --force-with-lease="refs/heads/$branch:$previous" origin "HEAD:refs/heads/$branch"
+          head -c 60000 candidate/report.md > candidate/body.md
+          number=$(gh pr list --head "$branch" --base develop --json number --jq '.[0].number // empty')
+          if [ -n "$number" ]; then
+            gh pr edit "$number" --body-file candidate/body.md
+          else
+            gh pr create --head "$branch" --base develop --title 'Refresh known services' --body-file candidate/body.md
+          fi
