@@ -25,6 +25,19 @@ from .detector import Detector
 from common.utils import SharedUtils
 
 
+class _MailPolicy(policy.EmailPolicy):
+    """Keep long MIME delimiters readable by clients without parameter continuations."""
+
+    def fold_binary(self, name, value):
+        folded = super().fold_binary(name, value)
+        if name.lower() == 'content-type' and b'boundary*0' in folded.lower():
+            # A 70-character boundary plus its quotes and parameter name can
+            # exceed the normal 78 columns even on a separate line.
+            wider = self.clone(max_line_length=96, refold_source='all')
+            return policy.EmailPolicy.fold_binary(wider, name, value)
+        return folded
+
+
 class Detrackify:
     """Main class for processing emails and removing tracking pixels."""
     
@@ -674,7 +687,7 @@ body {{ font-family: 'Courier New', Courier, monospace; white-space: pre-wrap; }
             msg.add_header('X-Detrackify-Generated-HTML', 'true')
         
         # Save the modified email to a new file
-        gen = BytesGenerator(output_fd, policy=policy.default)
+        gen = BytesGenerator(output_fd, policy=_MailPolicy())
         gen.flatten(msg)
     
     def get_statistics(self) -> None:
