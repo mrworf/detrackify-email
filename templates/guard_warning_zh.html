@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Detrackify Guard</title>
 <link rel="stylesheet" href="/guard/common.css">
-<script src="/guard/common.js?v=5"></script>
+<script src="/guard/common.js?v=6"></script>
 <script src="/guard/opts.js"></script>
 
 <!-- All common styles are now in common.css -->
@@ -202,13 +202,16 @@ const WARNING_DEFINITIONS = {
     details: null
   },
   'connection_error': {
-    header: '⚠️ 连接警告',
-    message: '连接错误',
-    meaningHeader: '这意味着什么',
-    meaningContent: '我们无法建立安全连接来验证此链接的最终目标。这可能是由于网络问题或网站暂时不可用。',
-    actionHeader: '您应该做什么',
-    actionContent: '稍后再试。如果问题持续存在，网站可能已关闭或无法访问。',
-    details: null
+    header: "我们无法确认这个链接会带你去哪里",
+    causes: {
+      dns: "我们找不到该网站的地址。",
+      refused: "该网站拒绝了我们的连接。",
+      reset: "检查链接时连接中断了。",
+      unreachable: "网络问题导致我们无法访问该网站。",
+      timeout: "该网站响应时间过长。",
+      unknown: "我们无法连接到该网站。"
+    },
+    actionContent: "如果需要访问该网站，请使用你信任的书签，或自己输入网址。"
   },
   'connection_timeout': {
     header: '⚠️ 连接超时',

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Detrackify Guard</title>
 <link rel="stylesheet" href="/guard/common.css">
-<script src="/guard/common.js?v=5"></script>
+<script src="/guard/common.js?v=6"></script>
 <script src="/guard/opts.js"></script>
 
 <!-- All common styles are now in common.css -->
@@ -204,13 +204,16 @@ const WARNING_DEFINITIONS = {
     details: null
   },
   'connection_error': {
-    header: '⚠️ Connection Warning',
-    message: 'Connection error',
-    meaningHeader: 'What this means',
-    meaningContent: 'We could not establish a secure connection to verify the final destination of this link. This could be due to network issues or the website being temporarily unavailable.',
-    actionHeader: 'What you should do',
-    actionContent: 'Try again later. If the problem persists, the website may be down or unreachable.',
-    details: null
+    header: "We couldn’t check where this link leads",
+    causes: {
+      dns: "We couldn’t find the website’s address.",
+      refused: "The website didn’t accept our connection.",
+      reset: "The connection closed before we could finish checking the link.",
+      unreachable: "A network problem kept us from reaching the website.",
+      timeout: "The website took too long to respond.",
+      unknown: "We couldn’t reach the website."
+    },
+    actionContent: "If you need to visit the site, open it from a bookmark you trust or type its address yourself."
   },
   'connection_timeout': {
     header: '⚠️ Connection Timeout',

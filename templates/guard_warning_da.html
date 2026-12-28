@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Detrackify Guard</title>
 <link rel="stylesheet" href="/guard/common.css">
-<script src="/guard/common.js?v=5"></script>
+<script src="/guard/common.js?v=6"></script>
 <script src="/guard/opts.js"></script>
 
 <!-- All common styles are now in common.css -->
@@ -202,13 +202,16 @@ const WARNING_DEFINITIONS = {
     details: null
   },
   'connection_error': {
-    header: '⚠️ Forbindelses Advarsel',
-    message: 'Forbindelsesfejl',
-    meaningHeader: 'Hvad dette betyder',
-    meaningContent: 'Vi kunne ikke etablere en sikker forbindelse for at verificere slutdestinationen for dette link. Dette kan skyldes netværksproblemer eller at hjemmesiden er midlertidigt utilgængelig.',
-    actionHeader: 'Hvad du skal gøre',
-    actionContent: 'Prøv igen senere. Hvis problemet fortsætter, kan hjemmesiden være nede eller utilgængelig.',
-    details: null
+    header: "Vi kunne ikke tjekke, hvor linket fører hen",
+    causes: {
+      dns: "Vi kunne ikke finde hjemmesidens adresse.",
+      refused: "Hjemmesiden afviste forbindelsen.",
+      reset: "Forbindelsen blev afbrudt, før vi kunne tjekke linket.",
+      unreachable: "Et netværksproblem forhindrede os i at nå hjemmesiden.",
+      timeout: "Hjemmesiden var for længe om at svare.",
+      unknown: "Vi kunne ikke få kontakt til hjemmesiden."
+    },
+    actionContent: "Hvis du vil besøge hjemmesiden, kan du bruge et bogmærke, du stoler på, eller selv indtaste adressen."
   },
   'connection_timeout': {
     header: '⚠️ Forbindelses Timeout',

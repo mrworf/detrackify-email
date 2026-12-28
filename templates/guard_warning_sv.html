@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Detrackify Guard</title>
 <link rel="stylesheet" href="/guard/common.css">
-<script src="/guard/common.js?v=5"></script>
+<script src="/guard/common.js?v=6"></script>
 <script src="/guard/opts.js"></script>
 
 <!-- All common styles are now in common.css -->
@@ -202,13 +202,16 @@ const WARNING_DEFINITIONS = {
     details: null
   },
   'connection_error': {
-    header: '⚠️ Anslutnings Varning',
-    message: 'Anslutningsfel',
-    meaningHeader: 'Vad detta betyder',
-    meaningContent: 'Vi kunde inte upprätta en säker anslutning för att verifiera slutdestinationen för denna länk. Detta kan bero på nätverksproblem eller att webbplatsen är tillfälligt otillgänglig.',
-    actionHeader: 'Vad du ska göra',
-    actionContent: 'Försök igen senare. Om problemet kvarstår kan webbplatsen vara nere eller otillgänglig.',
-    details: null
+    header: "Vi kunde inte kontrollera vart länken leder",
+    causes: {
+      dns: "Vi kunde inte hitta webbplatsens adress.",
+      refused: "Webbplatsen tog inte emot vår anslutning.",
+      reset: "Anslutningen bröts innan vi hann kontrollera länken.",
+      unreachable: "Ett nätverksproblem hindrade oss från att nå webbplatsen.",
+      timeout: "Webbplatsen tog för lång tid på sig att svara.",
+      unknown: "Vi kunde inte nå webbplatsen."
+    },
+    actionContent: "Om du behöver besöka webbplatsen kan du använda ett bokmärke du litar på eller skriva in adressen själv."
   },
   'connection_timeout': {
     header: '⚠️ Anslutnings Timeout',

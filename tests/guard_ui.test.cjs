@@ -58,3 +58,12 @@ test('service context is bound to the selected verified host and stays unsafe', 
     assert.equal(guard.serviceContext({...data, ...change}, '', false, copy), null);
   }
 });
+
+test('connection warnings use localized causes and tolerate old cache entries', () => {
+  const defs = {connection_error: {causes: {dns: 'Address not found', unknown: 'Unavailable'}}};
+  const data = {warning: 'connection_error:Connection error'};
+  assert.equal(guard.connectionMessage(data, defs), 'Unavailable');
+  assert.equal(guard.connectionMessage({...data, connection_reason: 'dns'}, defs), 'Address not found');
+  assert.equal(guard.connectionMessage({...data, connection_reason: 'constructor'}, defs), 'Unavailable');
+  assert.equal(guard.connectionMessage({warning: 'ssl_certificate:error'}, defs), null);
+});

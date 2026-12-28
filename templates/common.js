@@ -103,6 +103,40 @@ function parseWarningType(warningString) {
   return warningString.split(':', 2)[0];
 }
 
+// Only display locally translated messages, never raw network diagnostics.
+function connectionMessage(data, definitions) {
+  if (!data || parseWarningType(data.warning) !== 'connection_error') return null;
+  const warning = definitions.connection_error;
+  if (!warning?.causes) return null;
+  const reason = data.connection_reason;
+  return Object.hasOwn(warning.causes, reason) ? warning.causes[reason] : warning.causes.unknown;
+}
+
+function showConnectionProblem(data, definitions, strings, blocked) {
+  const cause = connectionMessage(data, definitions);
+  if (!cause) return false;
+  const warning = definitions.connection_error;
+  const state = document.getElementById('unsafe-state');
+  const notice = document.createElement('p');
+  notice.setAttribute('role', 'status');
+  notice.textContent = cause;
+  if (!blocked && !state.classList.contains('hidden')) {
+    // The initial URL is known, but its final destination is not.
+    state.querySelector('h1').textContent = warning.header;
+    state.querySelector('p').hidden = true;
+    const summary = document.querySelector('.mobile-summary');
+    summary.classList.add('connection-problem');
+    summary.querySelector('.unverified').textContent = cause;
+    summary.querySelector('.exit-hint').before(notice);
+    notice.textContent = warning.actionContent;
+    notice.append(document.createElement('br'), strings.continue_original);
+  } else {
+    // Keep an existing phishing or administrative block prominent.
+    document.getElementById('continueForm').before(notice);
+  }
+  return true;
+}
+
 // Helper function to prepare phishing domain data without highlighting
 function preparePhishingDomains(senderEmail, senderDisplay, originalUrl, resolvedUrl, senderDomain) {
   const linkUrl = resolvedUrl || originalUrl;
@@ -323,8 +357,8 @@ function populateTechnicalDetails(data, opts, templateData, warningDefinitions) 
   
   // Get URLs for highlighting logic
   const originalUrl = templateData.url || opts.url || '';
-  const tlsFailure = data && parseWarningType(data.warning) === 'ssl_certificate';
-  const resolvedUrl = data && !tlsFailure ? data.url : null;
+  const unresolved = data && ['ssl_certificate', 'connection_error'].includes(parseWarningType(data.warning));
+  const resolvedUrl = data && !unresolved ? data.url : null;
   if (data && data.unverified_url) {
     const label = document.querySelector('#tech-resolved-row .tech-detail-label');
     if (label) label.textContent = opts.jsStrings.unverified_destination;
@@ -351,6 +385,8 @@ function populateTechnicalDetails(data, opts, templateData, warningDefinitions) 
       return displayTitle;
     })() : '',
     'tech-warning': (data && data.warning) ? (() => {
+      const cause = connectionMessage(data, warningDefinitions);
+      if (cause) return cause;
       const warningType = parseWarningType(data.warning);
       const warningDef = warningDefinitions[warningType];
       if (warningDef) {
@@ -394,7 +430,7 @@ function updateTechnicalDetails(techDetailsMap) {
 function handleTechnicalDetailsVisibility(opts, data, reason) {
   const ROW_VISIBILITY = [
     ['tech-resolved-row', function() { return opts.resolve && data &&
-      (data.unverified_url || (data.url && parseWarningType(data.warning) !== 'ssl_certificate')); }],
+      (data.unverified_url || (data.url && !['ssl_certificate', 'connection_error'].includes(parseWarningType(data.warning)))); }],
     ['tech-title-row', function() { return opts.resolve && data && data.title; }],
     ['tech-warning-row', function() { return data && data.warning; }],
     ['tech-block-reason-row', function() { return Boolean(reason); }],
@@ -632,6 +668,7 @@ function handleResolveMode(opts, warningDefinitions) {
     setTimeout(function() {
       if (data.block || hasBlockingWarning) {
         showBlocked('blocked-state', data.block, s);
+        showConnectionProblem(data, warningDefinitions, s, true);
         populateTechnicalDetails(data, opts, templateData, warningDefinitions);
         return;
       }
@@ -675,7 +712,7 @@ function handleResolveMode(opts, warningDefinitions) {
       }
 
       // A matching hostname alone does not clear a certificate or other warning.
-      if (data.warning) {
+      if (data.warning && !showConnectionProblem(data, warningDefinitions, s, false)) {
         const warning = warningDefinitions[parseWarningType(data.warning)];
         const summary = document.querySelector('.mobile-summary');
         if (summary && data.domains_match) summary.querySelector('.mismatch').hidden = true;

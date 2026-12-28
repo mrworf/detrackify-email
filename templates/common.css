@@ -734,3 +734,8 @@ body {
 #service-context { overflow-wrap: anywhere; }
 #service-context p { margin: 12px 0; }
 #service-context .service-question { font-weight: 700; }
+
+/* Show the original address on desktop too when the final site is unknown. */
+.mobile-summary.connection-problem:not([hidden]) { display: block; }
+.connection-problem dt { font-weight: 600; }
+.connection-problem dd { margin: 0 0 12px; overflow-wrap: anywhere; }

@@ -191,3 +191,23 @@ def test_service_requires_verified_final_mismatch(guard, public_dns):
         response.url = target
         assert resolve(None, **sender)['known_service']['hostname'] == 'buy.stripe.com'
         assert next(iter(guard.cache.data.values()))['verified_status'] == 200
+
+
+def test_connection_reason_cache_and_policy(guard, public_dns, caplog):
+    import socket
+    client = guard.app.test_client()
+    payload = link(guard, domain='original.example')
+    with patch('socket.getaddrinfo', side_effect=socket.gaierror(socket.EAI_NONAME, 'secret-detail')):
+        result = client.post('/guard/resolve', json=payload).get_json()
+    assert result['warning'].startswith('connection_error:')
+    assert result['connection_reason'] == 'dns'
+    assert '[dns]' in caplog.text
+    assert 'secret-detail' not in caplog.text + str(result)
+    assert 'known_service' not in result
+    guard.deny_on_warnings = ['connection_error']
+    with patch.object(guard, '_fetch_destination') as fetch:
+        cached = client.post('/guard/resolve', json=payload).get_json()
+        fetch.assert_not_called()
+    assert cached['connection_reason'] == 'dns'
+    assert cached['block'] == 'warning_blocked:connection_error'
+    assert 'hash' not in cached

@@ -39,6 +39,7 @@ from flask import (
 )
 
 from guard.config import GuardConfig
+from guard.connection import REASONS, log_connection_failure
 from guard.resolve_cache import ResolveCache
 from guard.blacklist import Blacklist
 from guard.utils import GuardUtils
@@ -294,6 +295,7 @@ class GuardServer:
         b64_sha = SharedUtils.generate_hash(data, '')
         key = SharedUtils.generate_hash('public-v1:' + data + b64_sha, '')
         entry = self.cache.get(key) if self.cache else None
+        connection_reason = None
         verified_status = None
         resolution_warning = None
         unverified_url = None
@@ -325,6 +327,8 @@ class GuardServer:
                 entry = None  # Do not reuse a result whose address cannot be confirmed.
         if entry:
             url = entry['url']
+            if entry.get('connection_reason') in REASONS:
+                connection_reason = entry['connection_reason']
             verified_status = entry.get('verified_status')
             title = entry.get('title', '')
             resolution_warning = entry.get('warning')  # Retrieve warning from cache
@@ -352,7 +356,10 @@ class GuardServer:
                     except InvalidAddress:
                         return jsonify(block='invalid_address', domains_match=False)
                     except requests.RequestException as exc:
-                        logging.warning('Unverified preview unavailable')
+                        if isinstance(exc, requests.ConnectionError) and not isinstance(exc, requests.exceptions.SSLError):
+                            log_connection_failure(exc, preview=True)
+                        else:
+                            logging.warning('Unverified preview unavailable')
                         # Apply configured denials even when the preview fails.
                         kind = 'request_error'
                         if isinstance(exc, requests.Timeout):
@@ -370,9 +377,8 @@ class GuardServer:
                             return jsonify(block='warning_blocked:unexpected_error',
                                            domains_match=False, warning=resolution_warning)
 
-            except requests.exceptions.ConnectionError:
-                # Connection errors (DNS, network, etc.) - log warning but continue
-                logging.warning('Connection error')
+            except requests.exceptions.ConnectionError as exc:
+                connection_reason = log_connection_failure(exc)
                 url = target
                 title = ''
                 resolution_warning = 'connection_error:Connection error'
@@ -458,6 +464,8 @@ class GuardServer:
             response_data['block'] = block_reason
         if resolution_warning:
             response_data['warning'] = resolution_warning
+            if resolution_warning.startswith('connection_error:') and connection_reason:
+                response_data['connection_reason'] = connection_reason
         
         if unverified_url and not block_reason:
             response_data['unverified_url'] = unverified_url
@@ -468,7 +476,8 @@ class GuardServer:
             if service:
                 response_data['known_service'] = service
         if self.cache and entry is None and not (resolution_warning or '').startswith('ssl_certificate:'):
-            self.cache.set(key, url, title, resolution_warning, block_reason, verified_status)
+            self.cache.set(key, url, title, resolution_warning, block_reason, verified_status,
+                           connection_reason=connection_reason)
         return jsonify(response_data), 200
 
     def go(self):

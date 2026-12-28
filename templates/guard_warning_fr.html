@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Detrackify Guard</title>
 <link rel="stylesheet" href="/guard/common.css">
-<script src="/guard/common.js?v=5"></script>
+<script src="/guard/common.js?v=6"></script>
 <script src="/guard/opts.js"></script>
 
 <!-- All common styles are now in common.css -->
@@ -202,13 +202,16 @@ const WARNING_DEFINITIONS = {
     details: null
   },
   'connection_error': {
-    header: '⚠️ Avertissement de connexion',
-    message: 'Erreur de connexion',
-    meaningHeader: 'Ce que cela signifie',
-    meaningContent: 'Nous n\'avons pas pu établir une connexion sécurisée pour vérifier la destination finale de ce lien. Cela peut être dû à des problèmes de réseau ou au site web temporairement indisponible.',
-    actionHeader: 'Ce que vous devez faire',
-    actionContent: 'Réessayez plus tard. Si le problème persiste, le site web peut être en panne ou inaccessible.',
-    details: null
+    header: "Nous n’avons pas pu vérifier la destination de ce lien",
+    causes: {
+      dns: "Nous n’avons pas trouvé l’adresse du site.",
+      refused: "Le site a refusé la connexion.",
+      reset: "La connexion a été interrompue avant la fin de la vérification.",
+      unreachable: "Un problème de réseau nous a empêchés de joindre le site.",
+      timeout: "Le site a mis trop de temps à répondre.",
+      unknown: "Nous n’avons pas pu joindre le site."
+    },
+    actionContent: "Pour consulter le site, utilisez un favori de confiance ou saisissez vous-même son adresse."
   },
   'connection_timeout': {
     header: '⚠️ Délai d\'attente de connexion',

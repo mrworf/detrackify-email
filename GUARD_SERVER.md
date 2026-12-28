@@ -300,9 +300,18 @@ with a positive byte count in `DETRACKIFY_MAX_RESPONSE_BYTES`. An oversized page
 read a page body. A zero countdown uses a five-second network timeout.
 
 ### Connection Problems
-- **Trigger**: Network connectivity issues, DNS failures
-- **Warning**: "⚠️ Connection Warning"
-- **User Action**: Unable to check destination, try again later
+Guard shows “We couldn’t check where this link leads” when it cannot connect.
+It explains whether the address lookup failed, the connection was refused
+or dropped, the network was unreachable, or the connection timed out.
+If the cause is unclear, Guard says it could not reach the website.
+The address shown is the original link. Use a trusted bookmark or type the
+address yourself if you need to visit the site.
+
+These warnings retain the `connection_error` policy. The optional
+`connection_reason` in the resolution response and cache uses one of
+`dns`, `refused`, `reset`, `unreachable`, `timeout` or `unknown`.
+Logs identify the cause without including the URL or exception text.
+Existing cached failures without a reason show the general explanation.
 
 ### Timeout Issues
 - **Trigger**: Server takes too long to respond
